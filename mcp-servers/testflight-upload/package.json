@@ -1,0 +1,29 @@
+{
+  "name": "testflight-upload",
+  "version": "0.1.0",
+  "description": "Archive an Xcode app, upload it to App Store Connect and make it available to internal TestFlight testers",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "testflight-upload": "src/cli.ts",
+    "testflight-upload-mcp": "src/server.ts"
+  },
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "cli": "node src/cli.ts",
+    "test": "node --import ./test/setup.ts --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

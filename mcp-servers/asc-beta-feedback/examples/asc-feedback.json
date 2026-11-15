@@ -1,0 +1,31 @@
+{
+  "app": { "bundleId": "com.example.myapp" },
+  "github": {
+    "repo": "owner/my-ios-app",
+    "project": { "owner": "owner", "number": 4, "statusField": "Status", "statusValue": "Backlog" },
+    "labels": {
+      "common": ["beta-feedback"],
+      "fix": ["bug"],
+      "feature": ["feature-request"],
+      "improvement": ["improvement"],
+      "crash": ["crash"]
+    },
+    "issueTypes": { "fix": "Bug", "feature": "Feature", "improvement": "Task" },
+    "assignees": [],
+    "screenshots": "upload",
+    "assetsBranch": "beta-feedback-assets",
+    "commentOnClosedRecurrence": true
+  },
+  "feedback": {
+    "kinds": ["screenshot", "crash"],
+    "since": "2026-01-01",
+    "includeTesterEmail": false
+  },
+  "analysis": {
+    "provider": "auto",
+    "language": "de",
+    "dedupe": true,
+    "includeImages": true,
+    "context": "Kurzbeschreibung der App, Zielgruppe, Fachbegriffe, Namen der Hauptscreens."
+  }
+}

@@ -1,0 +1,7 @@
+# Xcode (das .xcodeproj erzeugt XcodeGen aus project.yml)
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+App/Info.plist

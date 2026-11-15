@@ -1,0 +1,19 @@
+# Coolify (Build-Pack „Docker Compose“). Veröffentlicht als Host-Port; TLS/Domain macht ein externer nginx.
+# In Coolify unter „Environment Variables“:
+#   WEB_BIND_ADDRESS  Host-Adresse der Portfreigabe (Standard 0.0.0.0; besser die LAN-IP der VM + Firewall)
+#   WEB_PORT          Host-Port, auf den der externe nginx weiterleitet (Standard 3000)
+# Der Container-Port ist fest 3000.
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND_ADDRESS:-0.0.0.0}:${WEB_PORT:-3000}:3000"
+    environment:
+      - PORT=3000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

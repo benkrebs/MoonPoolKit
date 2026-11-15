@@ -1,0 +1,8 @@
+
+## Befehle (iOS, XcodeGen)
+- Projekt erzeugen: `xcodegen generate` – `{{NAME}}.xcodeproj` und `App/Info.plist` sind generiert und nicht versioniert;
+  Einstellungen nur in `project.yml` ändern.
+- Build: `xcodebuild -scheme {{NAME}} -destination 'generic/platform=iOS Simulator' build`
+- Tests: `xcodebuild test -scheme {{NAME}} -destination 'platform=iOS Simulator,name=<Gerät>'`
+  (verfügbare Geräte: `xcrun simctl list devices available`)
+- Bundle-ID `{{BUNDLE_ID}}`, Deployment-Target iOS 17. App-Icons ohne Alphakanal (App Store Connect lehnt sie sonst ab).

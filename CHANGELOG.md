@@ -1,0 +1,21 @@
+# Changelog
+
+Alle nennenswerten Änderungen. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
+Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
+
+## [Unreleased]
+
+## [0.1.0] – 2026-11-14
+
+### Neu
+- `asc-beta-feedback` (CLI `asc-feedback`, MCP-Server): TestFlight-Feedback und Crashes → GitHub-Issues im Projekt-Backlog.
+- `testflight-upload` (CLI + MCP-Server): Xcode-App archivieren, hochladen und an interne TestFlight-Tester verteilen.
+- Zugangsdaten zentral über den MoonPool-Proxy: `~/.config/moonpool/secrets.env` (Präzedenz: Umgebung > secrets.env > tool-eigene `.env`); `ASC_PRIVATE_KEY_PATH` als Alias zu `ASC_KEY_PATH`.
+- Skills `testflight-upload`, `testflight-feedback-triage`; Agents `testflight-uploader`, `beta-feedback-triager`; Prompt `beta-feedback/classify-feedback`.
+- `kit.json` (Manifest der Bausteine) und `catalog/tools.json` + `catalog/schema.json` (Katalog fremder Tools mit Installations-/Update-Befehlen, Homepage und Lizenz).
+- Skripte `install.sh` (Bootstrap), `setup-kit.sh`, `register-agents.sh` (Claude Code, Codex, omp, pi, Gemini CLI, OpenCode, herdr-Integrationen).
+- Optionales omp-Profil (`profiles/omp`).
+- CI für macOS und Linux (Tests, Typecheck, shellcheck, Katalog-Validierung, Docker-Builds).
+
+[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.1.0

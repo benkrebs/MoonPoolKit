@@ -1,0 +1,1135 @@
+{
+  "$schema": "./schema.json",
+  "schema": 1,
+  "groups": [
+    {
+      "id": "agents",
+      "select": "many",
+      "name": {
+        "de": "Coding-Agents",
+        "en": "Coding agents"
+      }
+    },
+    {
+      "id": "container",
+      "select": "one",
+      "optional": true,
+      "name": {
+        "de": "Container",
+        "en": "Containers"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "id": "herdr",
+      "name": "herdr",
+      "category": "core",
+      "description": {
+        "de": "Terminal-Workspaces für die Coding-Agents – Grundlage von MoonPool",
+        "en": "Terminal workspaces for the coding agents – the foundation of MoonPool"
+      },
+      "homepage": "https://herdr.dev",
+      "github": "herdrdev/herdr",
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://github.com/herdrdev/herdr/blob/master/LICENSE"
+      },
+      "required": true,
+      "default": true,
+      "group": null,
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "herdr"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "herdr\\s+v?(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "url-json",
+        "url": "https://herdr.dev/latest.json",
+        "field": "version"
+      },
+      "install": [
+        {
+          "method": "script",
+          "command": "curl -fsSL https://herdr.dev/install.sh | sh"
+        },
+        {
+          "method": "brew",
+          "command": "brew install herdr",
+          "requires": [
+            "brew"
+          ]
+        }
+      ],
+      "update": {
+        "brew": "brew upgrade herdr",
+        "*": "herdr update"
+      },
+      "herdr_integration": null,
+      "restart": "herdr",
+      "note": {
+        "de": "Laufende herdr-Sitzungen nutzen die neue Version erst nach einem Neustart.",
+        "en": "Running herdr sessions use the new version only after a restart."
+      },
+      "post_install": null
+    },
+    {
+      "id": "brew",
+      "name": "Homebrew",
+      "category": "core",
+      "description": {
+        "de": "Paketmanager für macOS – installiert die meisten anderen Werkzeuge",
+        "en": "Package manager for macOS – installs most of the other tools"
+      },
+      "homepage": "https://brew.sh",
+      "github": "Homebrew/brew",
+      "license": {
+        "spdx": "BSD-2-Clause",
+        "url": "https://github.com/Homebrew/brew/blob/main/LICENSE.txt"
+      },
+      "required": true,
+      "default": true,
+      "group": null,
+      "platforms": [
+        "darwin"
+      ],
+      "bins": [
+        "brew"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "Homebrew\\s+(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "github-release",
+        "repo": "Homebrew/brew"
+      },
+      "install": [],
+      "update": {},
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Installation einmalig im Terminal (fragt nach dem Admin-Passwort): /bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\" – MoonPool zeigt den Befehl nur an. Homebrew aktualisiert sich selbst.",
+        "en": "Install once in a terminal (asks for the admin password): /bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\" – MoonPool only shows the command. Homebrew updates itself."
+      },
+      "post_install": null
+    },
+    {
+      "id": "xcode-clt",
+      "name": "Xcode Command Line Tools",
+      "category": "core",
+      "description": {
+        "de": "Compiler, git und SDK von Apple – Voraussetzung für Homebrew",
+        "en": "Apple's compilers, git and SDK – required by Homebrew"
+      },
+      "homepage": "https://developer.apple.com/xcode/resources/",
+      "github": null,
+      "license": {
+        "spdx": "proprietary",
+        "url": "https://www.apple.com/legal/sla/docs/xcode.pdf"
+      },
+      "required": true,
+      "default": true,
+      "group": null,
+      "platforms": [
+        "darwin"
+      ],
+      "bins": [],
+      "apps": [
+        "/Library/Developer/CommandLineTools",
+        "/Applications/Xcode.app"
+      ],
+      "version": null,
+      "latest": null,
+      "install": [
+        {
+          "method": "script",
+          "command": "xcode-select --install",
+          "platforms": [
+            "darwin"
+          ]
+        }
+      ],
+      "update": {},
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Wird nicht mitgeliefert: MoonPool stößt nur Apples Installationsdialog an (xcode-select --install); Updates über die Softwareaktualisierung. Xcode selbst aus dem App Store.",
+        "en": "Not bundled: MoonPool only triggers Apple's installer dialog (xcode-select --install); updates via Software Update. Xcode itself comes from the App Store."
+      },
+      "post_install": null
+    },
+    {
+      "id": "node",
+      "name": "Node.js",
+      "category": "core",
+      "description": {
+        "de": "Laufzeit des Gateways und der Kit-Werkzeuge (≥ 23.6)",
+        "en": "Runtime of the gateway and the kit tools (≥ 23.6)"
+      },
+      "homepage": "https://nodejs.org",
+      "github": "nodejs/node",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/nodejs/node/blob/main/LICENSE"
+      },
+      "required": true,
+      "default": true,
+      "group": null,
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "node"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "v?(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "brew",
+        "formula": "node"
+      },
+      "install": [
+        {
+          "method": "brew",
+          "command": "brew install node",
+          "requires": [
+            "brew"
+          ]
+        }
+      ],
+      "update": {
+        "brew": "brew upgrade node"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Der Gateway läuft bis zum nächsten Neustart mit der alten Version. Ohne Homebrew: https://nodejs.org/en/download",
+        "en": "The gateway keeps running the old version until its next restart. Without Homebrew: https://nodejs.org/en/download"
+      },
+      "post_install": null
+    },
+    {
+      "id": "git",
+      "name": "git",
+      "category": "core",
+      "description": {
+        "de": "Versionsverwaltung: Dateien, Diff, Commit & Push, Kit-Updates",
+        "en": "Version control: files, diff, commit & push, kit updates"
+      },
+      "homepage": "https://git-scm.com",
+      "github": "git/git",
+      "license": {
+        "spdx": "GPL-2.0-only",
+        "url": "https://github.com/git/git/blob/master/COPYING"
+      },
+      "required": true,
+      "default": true,
+      "group": null,
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "git"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "git version (\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "brew",
+        "formula": "git"
+      },
+      "install": [
+        {
+          "method": "brew",
+          "command": "brew install git",
+          "requires": [
+            "brew"
+          ]
+        }
+      ],
+      "update": {
+        "brew": "brew upgrade git"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Auf dem Mac auch Teil der Xcode Command Line Tools; unter Linux über den Paketmanager der Distribution.",
+        "en": "On the Mac also part of the Xcode Command Line Tools; on Linux via the distribution's package manager."
+      },
+      "post_install": null
+    },
+    {
+      "id": "tailscale",
+      "name": "Tailscale",
+      "category": "core",
+      "description": {
+        "de": "Privates Netz zwischen iPhone, Watch und Rechner",
+        "en": "Private network between iPhone, Watch and computer"
+      },
+      "homepage": "https://tailscale.com",
+      "github": "tailscale/tailscale",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/tailscale/tailscale/blob/main/LICENSE"
+      },
+      "required": true,
+      "default": true,
+      "group": null,
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "tailscale"
+      ],
+      "apps": [
+        "/Applications/Tailscale.app"
+      ],
+      "version": {
+        "args": [
+          "version"
+        ],
+        "regex": "(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "brew-cask",
+        "cask": "tailscale-app"
+      },
+      "install": [
+        {
+          "method": "cask",
+          "command": "brew install --cask tailscale-app",
+          "requires": [
+            "brew"
+          ],
+          "platforms": [
+            "darwin"
+          ]
+        },
+        {
+          "method": "script",
+          "command": "curl -fsSL https://tailscale.com/install.sh | sh",
+          "platforms": [
+            "linux"
+          ]
+        }
+      ],
+      "update": {
+        "cask": "brew upgrade --cask tailscale-app"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Der Tailscale-Dienst selbst unterliegt den Nutzungsbedingungen von Tailscale. Unter Linux Updates über den Paketmanager.",
+        "en": "The Tailscale service is subject to Tailscale's terms. On Linux, updates come from the package manager."
+      },
+      "post_install": {
+        "de": "Mit demselben Konto anmelden wie auf dem iPhone (Tailscale-App bzw. „sudo tailscale up“).",
+        "en": "Sign in with the same account as on the iPhone (Tailscale app or “sudo tailscale up”)."
+      }
+    },
+    {
+      "id": "gh",
+      "name": "GitHub CLI",
+      "category": "core",
+      "description": {
+        "de": "Issues, Projekt-Board, Repos und Uploads aus der App",
+        "en": "Issues, project board, repositories and uploads from the app"
+      },
+      "homepage": "https://cli.github.com",
+      "github": "cli/cli",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/cli/cli/blob/trunk/LICENSE"
+      },
+      "required": true,
+      "default": true,
+      "group": null,
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "gh"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "gh version (\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "github-release",
+        "repo": "cli/cli"
+      },
+      "install": [
+        {
+          "method": "brew",
+          "command": "brew install gh",
+          "requires": [
+            "brew"
+          ]
+        }
+      ],
+      "update": {
+        "brew": "brew upgrade gh"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": null,
+      "post_install": {
+        "de": "Einmal im Terminal anmelden: gh auth login (für Projekt-Boards zusätzlich: gh auth refresh -s project).",
+        "en": "Sign in once in a terminal: gh auth login (for project boards also: gh auth refresh -s project)."
+      }
+    },
+    {
+      "id": "omp",
+      "name": "omp",
+      "category": "agent",
+      "description": {
+        "de": "Oh My Pi – Coding-Agent mit Subagents, MCP und vielen Modellen",
+        "en": "Oh My Pi – coding agent with subagents, MCP and many models"
+      },
+      "homepage": "https://omp.sh",
+      "github": "can1357/oh-my-pi",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/can1357/oh-my-pi/blob/main/LICENSE"
+      },
+      "required": false,
+      "default": true,
+      "group": "agents",
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "omp"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "omp/v?(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "npm",
+        "package": "@oh-my-pi/pi-coding-agent"
+      },
+      "install": [
+        {
+          "method": "script",
+          "command": "curl -fsSL https://omp.sh/install | sh"
+        },
+        {
+          "method": "npm",
+          "command": "npm install -g @oh-my-pi/pi-coding-agent",
+          "requires": [
+            "npm"
+          ]
+        }
+      ],
+      "update": {
+        "npm": "npm install -g @oh-my-pi/pi-coding-agent@latest",
+        "*": "omp update"
+      },
+      "herdr_integration": "omp",
+      "restart": null,
+      "note": {
+        "de": "Es gelten die Bedingungen der Modellanbieter, bei denen du dich in omp anmeldest; Anmeldung und Abrechnung direkt beim jeweiligen Anbieter (z. B. per API-Schlüssel). Anthropic-Modelle hier nur mit eigenem API-Schlüssel, nicht mit einem Claude-Abo.",
+        "en": "The terms of the model providers you sign in to apply; sign-in and billing directly with each provider (e.g. via API key). Use Anthropic models here only with your own API key, not with a Claude subscription."
+      },
+      "post_install": {
+        "de": "Anbieter anmelden: omp login (oder /login in omp) – mit eigenem Konto bzw. API-Schlüssel des Anbieters.",
+        "en": "Sign in to a provider: omp login (or /login inside omp) – with your own provider account or API key."
+      }
+    },
+    {
+      "id": "pi",
+      "name": "pi",
+      "category": "agent",
+      "description": {
+        "de": "Minimalistischer, erweiterbarer Coding-Agent",
+        "en": "Minimal, extensible coding agent"
+      },
+      "homepage": "https://pi.dev",
+      "github": "earendil-works/pi",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/earendil-works/pi/blob/main/LICENSE"
+      },
+      "required": false,
+      "default": false,
+      "group": "agents",
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "pi"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "npm",
+        "package": "@earendil-works/pi-coding-agent"
+      },
+      "install": [
+        {
+          "method": "script",
+          "command": "curl -fsSL https://pi.dev/install.sh | sh"
+        },
+        {
+          "method": "npm",
+          "command": "npm install -g --ignore-scripts @earendil-works/pi-coding-agent",
+          "requires": [
+            "npm"
+          ]
+        }
+      ],
+      "update": {
+        "npm": "npm install -g --ignore-scripts @earendil-works/pi-coding-agent@latest",
+        "*": "pi update"
+      },
+      "herdr_integration": "pi",
+      "restart": null,
+      "note": {
+        "de": "Es gelten die Bedingungen der Modellanbieter, bei denen du dich in pi anmeldest; Anmeldung und Abrechnung direkt beim jeweiligen Anbieter. Das frühere npm-Paket @mariozechner/pi-coding-agent ist veraltet. Anthropic-Modelle hier nur mit eigenem API-Schlüssel, nicht mit einem Claude-Abo.",
+        "en": "The terms of the model providers you sign in to apply; sign-in and billing directly with each provider. The former npm package @mariozechner/pi-coding-agent is deprecated. Use Anthropic models here only with your own API key, not with a Claude subscription."
+      },
+      "post_install": {
+        "de": "Anbieter anmelden: /login in pi.",
+        "en": "Sign in to a provider: /login inside pi."
+      }
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "category": "agent",
+      "description": {
+        "de": "Coding-Agent von Anthropic",
+        "en": "Anthropic's coding agent"
+      },
+      "homepage": "https://code.claude.com/docs/en/overview",
+      "github": "anthropics/claude-code",
+      "license": {
+        "spdx": "proprietary",
+        "url": "https://github.com/anthropics/claude-code/blob/main/LICENSE.md"
+      },
+      "required": false,
+      "default": false,
+      "group": "agents",
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "claude"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "npm",
+        "package": "@anthropic-ai/claude-code"
+      },
+      "install": [
+        {
+          "method": "script",
+          "command": "curl -fsSL https://claude.ai/install.sh | bash"
+        },
+        {
+          "method": "cask",
+          "command": "brew install --cask claude-code",
+          "requires": [
+            "brew"
+          ]
+        }
+      ],
+      "update": {
+        "cask": "brew upgrade --cask claude-code",
+        "npm": "npm install -g @anthropic-ai/claude-code@latest",
+        "*": "claude update"
+      },
+      "herdr_integration": "claude",
+      "restart": null,
+      "note": {
+        "de": "Es gelten die Bedingungen von Anthropic (Consumer bzw. Commercial Terms, https://code.claude.com/docs/en/legal-and-compliance); Anmeldung und Abrechnung erfolgen direkt bei Anthropic. Installation nur über Anthropics offiziellen Installer bzw. Homebrew-Cask, unverändert (das npm-Paket ist laut Anthropic veraltet).",
+        "en": "Anthropic's terms apply (Consumer or Commercial Terms, https://code.claude.com/docs/en/legal-and-compliance); sign-in and billing happen directly with Anthropic. Installed only via Anthropic's official installer or Homebrew cask, unmodified (Anthropic marks the npm package as deprecated)."
+      },
+      "post_install": {
+        "de": "Beim ersten Start von claude mit dem eigenen Anthropic-Konto anmelden.",
+        "en": "Sign in with your own Anthropic account on the first start of claude."
+      }
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "category": "agent",
+      "description": {
+        "de": "Coding-Agent von OpenAI",
+        "en": "OpenAI's coding agent"
+      },
+      "homepage": "https://developers.openai.com/codex/cli",
+      "github": "openai/codex",
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://github.com/openai/codex/blob/main/LICENSE"
+      },
+      "required": false,
+      "default": false,
+      "group": "agents",
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "codex"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "codex-cli\\s+(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "npm",
+        "package": "@openai/codex"
+      },
+      "install": [
+        {
+          "method": "npm",
+          "command": "npm install -g @openai/codex",
+          "requires": [
+            "npm"
+          ]
+        },
+        {
+          "method": "cask",
+          "command": "brew install --cask codex",
+          "requires": [
+            "brew"
+          ]
+        }
+      ],
+      "update": {
+        "npm": "npm install -g @openai/codex@latest",
+        "cask": "brew upgrade --cask codex"
+      },
+      "herdr_integration": "codex",
+      "restart": null,
+      "note": {
+        "de": "Es gelten die Bedingungen von OpenAI (https://openai.com/policies/); Anmeldung und Abrechnung erfolgen direkt bei OpenAI.",
+        "en": "OpenAI's terms apply (https://openai.com/policies/); sign-in and billing happen directly with OpenAI."
+      },
+      "post_install": {
+        "de": "Anmelden: codex login.",
+        "en": "Sign in: codex login."
+      }
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini CLI",
+      "category": "agent",
+      "description": {
+        "de": "Coding-Agent von Google",
+        "en": "Google's coding agent"
+      },
+      "homepage": "https://geminicli.com",
+      "github": "google-gemini/gemini-cli",
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://github.com/google-gemini/gemini-cli/blob/main/LICENSE"
+      },
+      "required": false,
+      "default": false,
+      "group": "agents",
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "gemini"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "npm",
+        "package": "@google/gemini-cli"
+      },
+      "install": [
+        {
+          "method": "npm",
+          "command": "npm install -g @google/gemini-cli",
+          "requires": [
+            "npm"
+          ]
+        }
+      ],
+      "update": {
+        "npm": "npm install -g @google/gemini-cli@latest",
+        "brew": "brew upgrade gemini-cli"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Es gelten die Bedingungen von Google (https://geminicli.com/docs/resources/tos-privacy/); Anmeldung und Abrechnung erfolgen direkt bei Google. herdr bietet für Gemini CLI keine Integration. Die Homebrew-Formel ist veraltet – Installation über npm.",
+        "en": "Google's terms apply (https://geminicli.com/docs/resources/tos-privacy/); sign-in and billing happen directly with Google. herdr has no integration for Gemini CLI. The Homebrew formula is deprecated – install via npm."
+      },
+      "post_install": {
+        "de": "Beim ersten Start von gemini anmelden.",
+        "en": "Sign in on the first start of gemini."
+      }
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "category": "agent",
+      "description": {
+        "de": "Offener Coding-Agent für viele Modellanbieter",
+        "en": "Open-source coding agent for many model providers"
+      },
+      "homepage": "https://opencode.ai",
+      "github": "anomalyco/opencode",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/anomalyco/opencode/blob/dev/LICENSE"
+      },
+      "required": false,
+      "default": false,
+      "group": "agents",
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "opencode"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "npm",
+        "package": "@opencode/cli"
+      },
+      "install": [
+        {
+          "method": "script",
+          "command": "curl -fsSL https://opencode.ai/v2/install | bash"
+        },
+        {
+          "method": "npm",
+          "command": "npm install -g @opencode/cli",
+          "requires": [
+            "npm"
+          ]
+        }
+      ],
+      "update": {
+        "npm": "npm install -g @opencode/cli@latest",
+        "brew": "brew upgrade opencode",
+        "*": "curl -fsSL https://opencode.ai/v2/install | bash"
+      },
+      "herdr_integration": "opencode",
+      "restart": null,
+      "note": {
+        "de": "Es gelten die Bedingungen der Modellanbieter, bei denen du dich in OpenCode anmeldest; Anmeldung und Abrechnung direkt beim jeweiligen Anbieter. Das frühere npm-Paket opencode-ai installiert OpenCode 1. Anthropic-Modelle hier nur mit eigenem API-Schlüssel, nicht mit einem Claude-Abo.",
+        "en": "The terms of the model providers you sign in to apply; sign-in and billing directly with each provider. The former npm package opencode-ai installs OpenCode 1. Use Anthropic models here only with your own API key, not with a Claude subscription."
+      },
+      "post_install": {
+        "de": "Anbieter anmelden: /connect in opencode.",
+        "en": "Sign in to a provider: /connect inside opencode."
+      }
+    },
+    {
+      "id": "ghostty",
+      "name": "Ghostty",
+      "category": "terminal",
+      "description": {
+        "de": "Schnelles Terminal; MoonPool öffnet herdr-Sitzungen bevorzugt darin",
+        "en": "Fast terminal; MoonPool prefers it for opening herdr sessions"
+      },
+      "homepage": "https://ghostty.org",
+      "github": "ghostty-org/ghostty",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/ghostty-org/ghostty/blob/main/LICENSE"
+      },
+      "required": false,
+      "default": true,
+      "group": null,
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "ghostty"
+      ],
+      "apps": [
+        "/Applications/Ghostty.app"
+      ],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "Ghostty\\s+(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "brew-cask",
+        "cask": "ghostty"
+      },
+      "install": [
+        {
+          "method": "cask",
+          "command": "brew install --cask ghostty",
+          "requires": [
+            "brew"
+          ],
+          "platforms": [
+            "darwin"
+          ]
+        }
+      ],
+      "update": {
+        "cask": "brew upgrade --cask ghostty"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Unter Linux über die Pakete der Distribution (siehe ghostty.org/docs/install).",
+        "en": "On Linux via the distribution's packages (see ghostty.org/docs/install)."
+      },
+      "post_install": null
+    },
+    {
+      "id": "orbstack",
+      "name": "OrbStack",
+      "category": "container",
+      "description": {
+        "de": "Schnelle Docker-Umgebung für macOS",
+        "en": "Fast Docker environment for macOS"
+      },
+      "homepage": "https://orbstack.dev",
+      "github": null,
+      "license": {
+        "spdx": "proprietary",
+        "url": "https://docs.orbstack.dev/legal/terms"
+      },
+      "required": false,
+      "default": false,
+      "group": "container",
+      "platforms": [
+        "darwin"
+      ],
+      "bins": [
+        "orb"
+      ],
+      "apps": [
+        "/Applications/OrbStack.app"
+      ],
+      "version": {
+        "args": [
+          "version"
+        ],
+        "regex": "(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "brew-cask",
+        "cask": "orbstack"
+      },
+      "install": [
+        {
+          "method": "cask",
+          "command": "brew install --cask orbstack",
+          "requires": [
+            "brew"
+          ]
+        }
+      ],
+      "update": {
+        "cask": "brew upgrade --cask orbstack"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "OrbStack ist kostenlos nur für private, nicht-kommerzielle Nutzung (weniger als 10.000 USD Einnahmen pro Jahr); Freelancer und Firmen brauchen nach 30 Tagen eine kostenpflichtige Lizenz. Freie Alternative: Colima.",
+        "en": "OrbStack is free only for personal, non-commercial use (less than USD 10,000 income per year); freelancers and businesses need a paid license after 30 days. Free alternative: Colima."
+      },
+      "post_install": {
+        "de": "OrbStack einmal starten, damit docker verfügbar ist.",
+        "en": "Start OrbStack once so that docker becomes available."
+      }
+    },
+    {
+      "id": "docker-desktop",
+      "name": "Docker Desktop",
+      "category": "container",
+      "description": {
+        "de": "Docker-Umgebung von Docker Inc.",
+        "en": "Docker environment by Docker Inc."
+      },
+      "homepage": "https://www.docker.com/products/docker-desktop/",
+      "github": null,
+      "license": {
+        "spdx": "proprietary",
+        "url": "https://www.docker.com/legal/docker-subscription-service-agreement/"
+      },
+      "required": false,
+      "default": false,
+      "group": "container",
+      "platforms": [
+        "darwin"
+      ],
+      "bins": [],
+      "apps": [
+        "/Applications/Docker.app"
+      ],
+      "version": null,
+      "latest": {
+        "source": "brew-cask",
+        "cask": "docker-desktop"
+      },
+      "install": [
+        {
+          "method": "cask",
+          "command": "brew install --cask docker-desktop",
+          "requires": [
+            "brew"
+          ]
+        }
+      ],
+      "update": {
+        "cask": "brew upgrade --cask docker-desktop"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Docker Desktop ist kostenlos nur für private Nutzung, Bildung, nicht-kommerzielle Open-Source-Projekte und Unternehmen mit weniger als 250 Beschäftigten UND weniger als 10 Mio. USD Jahresumsatz; Behörden und alle anderen brauchen ein kostenpflichtiges Abo (Docker Subscription Service Agreement). Freie Alternative: Colima.",
+        "en": "Docker Desktop is free only for personal use, education, non-commercial open-source projects and businesses with fewer than 250 employees AND less than USD 10 million annual revenue; government entities and everyone else need a paid subscription (Docker Subscription Service Agreement). Free alternative: Colima."
+      },
+      "post_install": {
+        "de": "Docker Desktop einmal starten und die Bedingungen bestätigen.",
+        "en": "Start Docker Desktop once and accept the terms."
+      }
+    },
+    {
+      "id": "colima",
+      "name": "Colima",
+      "category": "container",
+      "description": {
+        "de": "Schlanke, quelloffene Container-Laufzeit (mit docker CLI)",
+        "en": "Lightweight open-source container runtime (with the docker CLI)"
+      },
+      "homepage": "https://colima.run",
+      "github": "abiosoft/colima",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/abiosoft/colima/blob/main/LICENSE"
+      },
+      "required": false,
+      "default": true,
+      "group": "container",
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "colima"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "version"
+        ],
+        "regex": "colima version v?(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "brew",
+        "formula": "colima"
+      },
+      "install": [
+        {
+          "method": "brew",
+          "command": "brew install colima docker",
+          "requires": [
+            "brew"
+          ]
+        }
+      ],
+      "update": {
+        "brew": "brew upgrade colima docker"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Freie Container-Laufzeit (MIT). Installiert zusätzlich die docker CLI (Apache-2.0, github.com/docker/cli).",
+        "en": "Free container runtime (MIT). Also installs the docker CLI (Apache-2.0, github.com/docker/cli)."
+      },
+      "post_install": {
+        "de": "Laufzeit starten: colima start (automatisch beim Login: brew services start colima).",
+        "en": "Start the runtime: colima start (at login: brew services start colima)."
+      }
+    },
+    {
+      "id": "xcodegen",
+      "name": "XcodeGen",
+      "category": "dev",
+      "description": {
+        "de": "Erzeugt Xcode-Projekte aus project.yml (iOS-Vorlage, testflight-upload)",
+        "en": "Generates Xcode projects from project.yml (iOS template, testflight-upload)"
+      },
+      "homepage": "https://github.com/yonaskolb/XcodeGen",
+      "github": "yonaskolb/XcodeGen",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/yonaskolb/XcodeGen/blob/master/LICENSE"
+      },
+      "required": false,
+      "default": true,
+      "group": null,
+      "platforms": [
+        "darwin"
+      ],
+      "bins": [
+        "xcodegen"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "Version:\\s*(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "brew",
+        "formula": "xcodegen"
+      },
+      "install": [
+        {
+          "method": "brew",
+          "command": "brew install xcodegen",
+          "requires": [
+            "brew"
+          ]
+        }
+      ],
+      "update": {
+        "brew": "brew upgrade xcodegen"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Für Builds wird zusätzlich Xcode aus dem App Store benötigt.",
+        "en": "Builds additionally need Xcode from the App Store."
+      },
+      "post_install": null
+    },
+    {
+      "id": "coolify",
+      "name": "Coolify CLI",
+      "category": "dev",
+      "description": {
+        "de": "Deployments auf einem eigenen Coolify-Server aus dem Terminal",
+        "en": "Deployments to your own Coolify server from the terminal"
+      },
+      "homepage": "https://coolify.io",
+      "github": "coollabsio/coolify-cli",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/coollabsio/coolify-cli/blob/main/LICENSE"
+      },
+      "required": false,
+      "default": false,
+      "group": null,
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "coolify"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "version"
+        ],
+        "regex": "(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "github-release",
+        "repo": "coollabsio/coolify-cli"
+      },
+      "install": [
+        {
+          "method": "brew",
+          "command": "brew install coollabsio/coolify-cli/coolify-cli",
+          "requires": [
+            "brew"
+          ]
+        },
+        {
+          "method": "script",
+          "command": "curl -fsSL https://raw.githubusercontent.com/coollabsio/coolify-cli/main/scripts/install.sh | bash"
+        }
+      ],
+      "update": {
+        "brew": "brew upgrade coollabsio/coolify-cli/coolify-cli",
+        "*": "coolify update"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Das Installationsskript schreibt nach /usr/local/bin und braucht ggf. Admin-Rechte.",
+        "en": "The install script writes to /usr/local/bin and may need admin rights."
+      },
+      "post_install": {
+        "de": "Server verbinden: coolify context add <name> <url> <token> (API-Token aus Coolify).",
+        "en": "Connect your server: coolify context add <name> <url> <token> (API token from Coolify)."
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "moonpool-push-relay",
+  "version": "0.1.0",
+  "description": "Stateless APNs relay for MoonPool: forwards end-to-end encrypted pushes with the app operator's APNs key",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test 'test/**/*.test.ts'",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2"
+  }
+}

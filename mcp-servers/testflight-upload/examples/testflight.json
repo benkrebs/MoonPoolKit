@@ -1,0 +1,18 @@
+{
+  "xcodeDir": "ios",
+  "scheme": "MyApp",
+  "configuration": "Release",
+  "bundleId": "com.example.myapp",
+  "teamId": "ABCDE12345",
+  "checkIconAlpha": true,
+  "exportOptions": { "testFlightInternalTestingOnly": false },
+  "testflight": {
+    "group": "Intern",
+    "testers": ["dev@example.com"],
+    "testerMode": "add",
+    "whatToTest": "Standardtext, wenn beim Upload keiner angegeben wird",
+    "locale": "de-DE",
+    "usesNonExemptEncryption": false,
+    "distribute": true
+  }
+}

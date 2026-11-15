@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/benkrebs/MoonPoolKit/main/catalog/schema.json",
+  "title": "MoonPoolKit tool catalog",
+  "description": "Third-party tools MoonPool can detect, install and update. Tools are never bundled: every command installs from the original source. Clients must tolerate unknown enum values (e.g. new categories) and unknown fields.",
+  "type": "object",
+  "required": ["schema", "groups", "tools"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": 1 },
+    "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } },
+    "tools": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/tool" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "text": {
+      "description": "Localized text (German and English).",
+      "type": "object",
+      "required": ["de", "en"],
+      "additionalProperties": false,
+      "properties": { "de": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } }
+    },
+    "optionalText": { "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+    "platform": { "enum": ["darwin", "linux"] },
+    "platforms": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/platform" } },
+    "url": { "type": "string", "pattern": "^https://" },
+    "method": {
+      "description": "How a tool was installed (also the key of the update map).",
+      "enum": ["npm", "brew", "cask", "script", "self"]
+    },
+    "group": {
+      "type": "object",
+      "required": ["id", "select", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "select": { "enum": ["one", "many"] },
+        "optional": { "type": "boolean" },
+        "name": { "$ref": "#/$defs/text" }
+      }
+    },
+    "license": {
+      "type": "object",
+      "required": ["spdx", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "spdx": { "description": "SPDX identifier or \"proprietary\".", "type": "string", "pattern": "^([A-Za-z0-9.+-]+|proprietary)$" },
+        "url": { "description": "LICENSE file in the upstream repository or the terms of use.", "$ref": "#/$defs/url" }
+      }
+    },
+    "version": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["args", "regex"],
+          "additionalProperties": false,
+          "properties": {
+            "args": { "description": "Arguments for the first binary in bins.", "type": "array", "items": { "type": "string" } },
+            "regex": { "description": "JavaScript regular expression; group 1 is the version.", "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "latest": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["source", "package"],
+          "additionalProperties": false,
+          "properties": { "source": { "const": "npm" }, "package": { "type": "string", "minLength": 1 } }
+        },
+        {
+          "type": "object",
+          "required": ["source", "formula"],
+          "additionalProperties": false,
+          "properties": { "source": { "const": "brew" }, "formula": { "type": "string", "minLength": 1 } }
+        },
+        {
+          "type": "object",
+          "required": ["source", "cask"],
+          "additionalProperties": false,
+          "properties": { "source": { "const": "brew-cask" }, "cask": { "type": "string", "minLength": 1 } }
+        },
+        {
+          "type": "object",
+          "required": ["source", "repo"],
+          "additionalProperties": false,
+          "properties": { "source": { "const": "github-release" }, "repo": { "$ref": "#/$defs/repo" } }
+        },
+        {
+          "type": "object",
+          "required": ["source", "url", "field"],
+          "additionalProperties": false,
+          "properties": { "source": { "const": "url-json" }, "url": { "$ref": "#/$defs/url" }, "field": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    },
+    "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+    "installStep": {
+      "description": "Ordered install candidates; the first step whose platforms and requirements match wins.",
+      "type": "object",
+      "required": ["method", "command"],
+      "additionalProperties": false,
+      "properties": {
+        "method": { "$ref": "#/$defs/method" },
+        "command": { "type": "string", "minLength": 1 },
+        "requires": { "type": "array", "uniqueItems": true, "items": { "enum": ["brew", "npm"] } },
+        "platforms": { "$ref": "#/$defs/platforms" }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "id", "name", "category", "description", "homepage", "github", "license", "required", "default", "group",
+        "platforms", "bins", "apps", "version", "latest", "install", "update", "herdr_integration", "restart", "note",
+        "post_install"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "category": { "description": "Known: core, agent, terminal, container, dev.", "enum": ["core", "agent", "terminal", "container", "dev"] },
+        "description": { "$ref": "#/$defs/text" },
+        "homepage": { "$ref": "#/$defs/url" },
+        "github": { "anyOf": [{ "$ref": "#/$defs/repo" }, { "type": "null" }] },
+        "license": { "$ref": "#/$defs/license" },
+        "required": { "type": "boolean" },
+        "default": { "description": "Preselected in the setup assistant.", "type": "boolean" },
+        "group": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "platforms": { "$ref": "#/$defs/platforms" },
+        "bins": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "apps": { "description": "Paths whose existence means installed (GUI apps, SDK directories).", "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^/" } },
+        "version": { "$ref": "#/$defs/version" },
+        "latest": { "$ref": "#/$defs/latest" },
+        "install": { "type": "array", "items": { "$ref": "#/$defs/installStep" } },
+        "update": {
+          "description": "Install method → update command; \"*\" is the fallback.",
+          "type": "object",
+          "propertyNames": { "enum": ["npm", "brew", "cask", "script", "self", "*"] },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "herdr_integration": { "description": "Target for `herdr integration install`.", "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "restart": { "description": "What has to restart after an update (\"herdr\": restart flow).", "anyOf": [{ "enum": ["herdr"] }, { "type": "null" }] },
+        "note": { "$ref": "#/$defs/optionalText" },
+        "post_install": { "$ref": "#/$defs/optionalText" }
+      }
+    }
+  }
+}

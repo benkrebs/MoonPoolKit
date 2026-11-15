@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+
+# Secrets / tool configuration – never commit
+.env
+.env.*
+!.env.example
+*.p8
+*.pem
+*.mobileprovision
+config/
+mcp-servers/*/config/

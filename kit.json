@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "MoonPoolKit",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "id": "asc-beta-feedback",
+      "path": "mcp-servers/asc-beta-feedback",
+      "bins": { "asc-feedback": "src/cli.ts" },
+      "mcp": { "name": "asc-beta-feedback", "entry": "src/server.ts" }
+    },
+    {
+      "id": "testflight-upload",
+      "path": "mcp-servers/testflight-upload",
+      "bins": { "testflight-upload": "src/cli.ts" },
+      "mcp": { "name": "testflight-upload", "entry": "src/server.ts" }
+    }
+  ],
+  "skills": ["skills/testflight-upload", "skills/testflight-feedback-triage"],
+  "agents": ["agents/testflight-uploader.md", "agents/beta-feedback-triager.md"],
+  "remote_mcp": [{ "name": "notion", "url": "https://mcp.notion.com/mcp", "optional": true }],
+  "profiles": [{ "id": "omp", "path": "profiles/omp", "optional": true }],
+  "scripts": {
+    "setup": "scripts/setup-kit.sh",
+    "register": "scripts/register-agents.sh",
+    "new_project": "scripts/new-project.sh",
+    "install": "scripts/install.sh"
+  }
+}

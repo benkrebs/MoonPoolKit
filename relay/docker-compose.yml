@@ -1,0 +1,34 @@
+# Coolify: Build Pack "Docker Compose", Base Directory "/relay", Docker Compose Location "/docker-compose.yml".
+# Published as a host port; TLS and the domain (https://push.moonpool.appriff.de) are handled by an external nginx.
+#   RELAY_BIND_ADDRESS  host address of the port mapping (default 0.0.0.0; better the VM's LAN IP + firewall)
+#   RELAY_PORT          host port the external nginx proxies to (default 8089); container port is fixed 8080
+#   TRUSTED_PROXIES     must contain the nginx VM (X-Forwarded-For is only honoured from these addresses)
+# Instead of APNS_PRIVATE_KEY you can mount the .p8 as a file and set APNS_PRIVATE_KEY_FILE (see README).
+services:
+  relay:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${RELAY_BIND_ADDRESS:-0.0.0.0}:${RELAY_PORT:-8089}:8080"
+    restart: unless-stopped
+    stop_grace_period: 15s
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - PORT=8080
+      - RELAY_SECRET=${RELAY_SECRET:?RELAY_SECRET fehlt – mindestens 32 Byte, z. B. openssl rand -base64 48}
+      - RELAY_SECRET_PREVIOUS=${RELAY_SECRET_PREVIOUS:-}
+      - APNS_KEY_ID=${APNS_KEY_ID:?APNS_KEY_ID fehlt – 10 Zeichen aus AuthKey_<KEY_ID>.p8}
+      - APNS_TEAM_ID=${APNS_TEAM_ID:?APNS_TEAM_ID fehlt – 10-stellige Team-ID des Apple-Developer-Accounts}
+      - APNS_PRIVATE_KEY=${APNS_PRIVATE_KEY:-}
+      - APNS_PRIVATE_KEY_FILE=${APNS_PRIVATE_KEY_FILE:-}
+      - RELAY_TOPICS=${RELAY_TOPICS:?RELAY_TOPICS fehlt – Bundle-IDs mit Komma, z. B. de.example.app,de.example.app.watchkitapp}
+      - RATE_REGISTER_IP_PER_MIN=${RATE_REGISTER_IP_PER_MIN:-30}
+      - RATE_PUSH_IP_PER_MIN=${RATE_PUSH_IP_PER_MIN:-600}
+      - RATE_PUSH_TOKEN_PER_MIN=${RATE_PUSH_TOKEN_PER_MIN:-120}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
+      - LOG_LEVEL=${LOG_LEVEL:-info}

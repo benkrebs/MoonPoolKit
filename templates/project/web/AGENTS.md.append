@@ -1,0 +1,7 @@
+
+## Befehle (Web, Node ohne Abhängigkeiten)
+- Lokal starten: `npm start` → http://localhost:3000 (Statusprüfung `/health`)
+- Tests: `npm test`
+- Container: `docker compose up --build`
+- Deploy: Coolify (Build-Pack Docker Compose, `docker-compose.yml`); Push auf `main` löst den Deploy aus,
+  sofern Auto-Deploy in Coolify aktiv ist.

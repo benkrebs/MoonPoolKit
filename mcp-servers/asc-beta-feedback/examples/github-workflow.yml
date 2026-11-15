@@ -1,0 +1,42 @@
+# .github/workflows/beta-feedback.yml im iOS-Repo
+# Holt stündlich neues TestFlight-Feedback und legt Issues im Projekt-Backlog an.
+name: TestFlight feedback → backlog
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Nur Vorschau"
+        type: boolean
+        default: false
+
+concurrency: beta-feedback   # nie zwei Läufe parallel (Duplikate)
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # Screenshots auf den Asset-Branch
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: benkrebs/MoonPoolKit
+          path: .moonpoolkit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --workspace asc-beta-feedback
+        working-directory: .moonpoolkit
+      - run: node .moonpoolkit/mcp-servers/asc-beta-feedback/src/cli.ts sync ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Der Standard-GITHUB_TOKEN darf keine (User-)Projects bearbeiten →
+          # Fine-grained PAT mit Issues/Contents (Repo) + Projects (Account/Org) Schreibrechten.
+          GITHUB_TOKEN: ${{ secrets.PROJECTS_TOKEN }}

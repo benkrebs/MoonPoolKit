@@ -1,0 +1,10 @@
+node_modules
+test
+*.md
+.git
+.env*
+*.p8
+Dockerfile
+docker-compose.yml
+.dockerignore
+tsconfig.json

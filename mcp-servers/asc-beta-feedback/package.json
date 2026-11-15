@@ -1,0 +1,29 @@
+{
+  "name": "asc-beta-feedback",
+  "version": "0.1.0",
+  "description": "TestFlight beta feedback (screenshots, comments, crashes) from App Store Connect -> analyzed GitHub issues in the project backlog",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "asc-feedback": "src/cli.ts",
+    "asc-beta-feedback-mcp": "src/server.ts"
+  },
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "cli": "node src/cli.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

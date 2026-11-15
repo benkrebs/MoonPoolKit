@@ -1,0 +1,34 @@
+{
+  "app": {
+    "bundleId": "{{BUNDLE_ID}}"
+  },
+  "github": {
+    "repo": "{{OWNER}}/{{NAME}}",
+    "project": {
+      "owner": "{{OWNER}}",
+      "statusField": "Status",
+      "statusValue": "Backlog"
+    },
+    "labels": {
+      "common": [
+        "beta-feedback"
+      ],
+      "fix": [
+        "fix"
+      ],
+      "feature": [
+        "feature"
+      ],
+      "improvement": [
+        "improvement"
+      ],
+      "crash": [
+        "fix"
+      ]
+    }
+  },
+  "analysis": {
+    "language": "de",
+    "context": ""
+  }
+}

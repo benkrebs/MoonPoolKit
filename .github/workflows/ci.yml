@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Katalog-Validierung (catalog/tools.json gegen catalog/schema.json, kit.json)
+        run: node --test test/catalog.test.ts
+      - run: npm test
+      - run: npm run typecheck
+      - name: shellcheck installieren (macOS)
+        if: runner.os == 'macOS'
+        run: brew install shellcheck
+      - name: bash -n + shellcheck
+        run: npm run lint:sh
+      - name: Skripte mit macOS-/bin/bash 3.2 prüfen
+        if: runner.os == 'macOS'
+        run: for f in scripts/*.sh scripts/lib/*.sh; do /bin/bash -n "$f"; done
+
+  docker:
+    name: docker build ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [relay]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t moonpool-${{ matrix.image }}:ci ${{ matrix.image }}

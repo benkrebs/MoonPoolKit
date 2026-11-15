@@ -1,0 +1,5 @@
+# Ausschnitt für ~/.omp/agent/config.yml – wird NICHT automatisch installiert.
+# Aktiviert den Hintergrund-Reviewer (Advisor), dessen Anweisungen in ~/.omp/agent/WATCHDOG.yml stehen.
+# Optional ein eigenes Modell für die Rolle „advisor“ unter modelRoles setzen.
+advisor:
+  enabled: true

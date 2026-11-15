@@ -1,5 +1,7 @@
 # Mitwirken
 
+**Deutsch** · [English](CONTRIBUTING.en.md)
+
 Danke für dein Interesse! Kurz die Spielregeln:
 
 - **Issues** für Fehler und Vorschläge; Sicherheitslücken bitte **nicht** öffentlich, sondern wie in [SECURITY.md](SECURITY.md) beschrieben melden.
@@ -10,7 +12,7 @@ Danke für dein Interesse! Kurz die Spielregeln:
   npm install
   npm test && npm run typecheck && npm run lint:sh
   ```
-- **Code:** TypeScript mit Node-Type-Stripping (keine Enums, keine Parameter-Properties, Imports mit `.ts`-Endung), Tests mit `node --test`, Netzwerkzugriffe über injizierbares `fetch`. Bezeichner/Kommentare Englisch, Doku/Oberfläche Deutsch.
+- **Code:** TypeScript mit Node-Type-Stripping (keine Enums, keine Parameter-Properties, Imports mit `.ts`-Endung), Tests mit `node --test`, Netzwerkzugriffe über injizierbares `fetch`. Bezeichner/Kommentare Englisch, Doku/Oberfläche Deutsch (kanonisch) mit englischer Fassung (`*.en.md`, `t "de" "en"` in Skripten, `t()` in den CLIs).
 - **Skripte:** Bash ≥ 3.2 (macOS-`/bin/bash`), `set -euo pipefail`, idempotent, `--dry-run`.
 - **Katalog (`catalog/tools.json`):** Befehle, Paket-/Cask-Namen, Homepage und Lizenz nur aus offiziellen Quellen; Quelle im PR nennen. Fremde Tools werden nie mitgeliefert, nur aus der Originalquelle installiert.
 - **Neue Bausteine** (Skill, Agent, MCP-Server) in `kit.json` eintragen.

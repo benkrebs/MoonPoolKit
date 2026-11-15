@@ -220,6 +220,31 @@ describe("setup-kit.sh", () => {
     assert.notEqual(r.code, 0);
     assert.match(String(result(r.last).error), /Unbekannte Option: --frobnicate/);
   });
+
+  test("messages switch to English with MOONPOOL_LANG=en or an English LANG", () => {
+    const e = setup();
+    let r = run(e, "setup-kit.sh", ["--agents", "claude,vim"], { MOONPOOL_LANG: "en" });
+    assert.match(r.stderr, /^Error: Unknown agent: vim/m);
+    r = run(e, "setup-kit.sh", ["--frobnicate"], { LANG: "en_US.UTF-8" });
+    assert.match(String(result(r.last).error), /^Unknown option: --frobnicate$/);
+    r = run(e, "setup-kit.sh", ["--frobnicate"], { LANG: "en_US.UTF-8", MOONPOOL_LANG: "de" });
+    assert.match(String(result(r.last).error), /^Unbekannte Option: --frobnicate$/, "MOONPOOL_LANG wins over LANG");
+    r = run(e, "setup-kit.sh", ["--frobnicate"], { LANG: "fr_FR.UTF-8" });
+    assert.match(String(result(r.last).error), /^Unbekannte Option/, "other languages fall back to German");
+  });
+});
+
+describe("i18n.sh", () => {
+  test("mp_detect_lang: MOONPOOL_LANG, then LC_ALL/LANG, default de", () => {
+    const detect = (env: Record<string, string>) =>
+      spawnSync("bash", ["-c", `. "${join(SOURCE, "scripts/lib/i18n.sh")}"; printf '%s|%s' "$MP_LANG" "$(t ja yes)"`], { env, encoding: "utf8" }).stdout;
+    assert.equal(detect({}), "de|ja");
+    assert.equal(detect({ MOONPOOL_LANG: "en" }), "en|yes");
+    assert.equal(detect({ LANG: "en_GB.UTF-8" }), "en|yes");
+    assert.equal(detect({ LANG: "de_DE.UTF-8", LC_ALL: "en_US.UTF-8" }), "en|yes");
+    assert.equal(detect({ LANG: "en_US.UTF-8", MOONPOOL_LANG: "de" }), "de|ja");
+    assert.equal(detect({ LANG: "C.UTF-8" }), "de|ja");
+  });
 });
 
 describe("register-agents.sh", () => {

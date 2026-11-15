@@ -110,6 +110,15 @@ describe("install.sh", () => {
     assert.match(r.err, /setup\.json ist unlesbar/);
   });
 
+  test("help and errors follow MOONPOOL_LANG / LANG (default German)", () => {
+    const e = setup([]);
+    assert.match(install(e, ["--help"]).out, /^MoonPool-Installation:/);
+    assert.match(install(e, ["--help"], { LANG: "en_US.UTF-8" }).out, /^MoonPool installation:/);
+    const r = install(e, ["--bogus"], { MOONPOOL_LANG: "en" });
+    assert.notEqual(r.code, 0);
+    assert.match(r.err, /Error: Unknown option: --bogus/);
+  });
+
   test("--dry-run changes nothing", () => {
     const e = setup(["v0.1.0"]);
     const r = install(e, ["--dry-run", "--agents", "omp"]);

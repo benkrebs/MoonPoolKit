@@ -1,5 +1,7 @@
 # testflight-upload
 
+**Deutsch** · [English](README.en.md)
+
 Bringt iOS-Apps vollautomatisch auf TestFlight: archivieren, zu App Store Connect hochladen, Verarbeitung abwarten und für die interne Testergruppe freigeben. Verallgemeinert den Ablauf aus MoonPool (`ios/TestFlight/upload.sh` + `testflight.mjs`) für jedes Xcode-/XcodeGen-Projekt.
 
 Läuft als **MCP-Server** (Agents starten Uploads als Hintergrund-Job und fragen den Status ab) und als **CLI**.
@@ -45,6 +47,8 @@ testflight-upload builds | apps | init | jobs | job <id>
 ```
 
 `-p` darf das Repo-Root sein; das Xcode-Projekt wird dort, in `ios/`/`app/` oder in einem einzelnen Unterordner gefunden. Scheme (gleichnamig zum Projekt bzw. erstes App-Scheme), Bundle-ID, Team und Version kommen aus `xcodebuild -showBuildSettings`. Build-Nummer: Zeitstempel `YYYYMMDDHHMM` oder `-b <n>`. Archive/Logs: `~/.cache/testflight-upload/builds/<scheme>/<build>/`.
+
+Die CLI-Ausgabe ist standardmäßig deutsch, englisch mit `MOONPOOL_LANG=en` bzw. englischem `LANG`/`LC_ALL`; MCP-Ergebnisse bleiben englisch.
 
 Abweichungen pro Projekt in `.testflight.json` (`testflight-upload init` schreibt sie, Schema: [`src/config.ts`](src/config.ts), Beispiel: [`examples/testflight.json`](examples/testflight.json)).
 

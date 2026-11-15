@@ -1,0 +1,10 @@
+# {{NAME}}
+
+Created with `new-project.sh` from [MoonPoolKit](https://github.com/benkrebs/MoonPoolKit).
+
+## Workflow
+- Tasks: GitHub issues on the project board (Backlog → Ready → In progress → In review → Done).
+- Notes for coding agents: [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` points to it).
+
+---
+© {{YEAR}} {{OWNER}}

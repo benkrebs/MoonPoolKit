@@ -3,20 +3,22 @@
 # Output is line based: the MoonPool gateway streams every line into the job log.
 
 KIT_ROOT="${KIT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+# shellcheck source=i18n.sh
+. "$KIT_ROOT/scripts/lib/i18n.sh"
 DRY_RUN="${DRY_RUN:-0}"
 MOONPOOL_CONFIG_DIR="${MOONPOOL_CONFIG_DIR:-$HOME/.config/moonpool}"
 # Coding agents the kit can register its skills, agents and MCP servers with.
 KNOWN_AGENTS="omp claude codex pi gemini opencode"
 
 say() { printf '%s\n' "$*"; }
-warn() { printf 'Warnung: %s\n' "$*" >&2; }
+warn() { printf '%s: %s\n' "$(t Warnung Warning)" "$*" >&2; }
 # die MESSAGE: prints the error and exits 1; LAST_ERROR keeps the message for result lines (same shell only).
 # shellcheck disable=SC2034 # read by the sourcing script's EXIT trap
 LAST_ERROR=""
 die() {
   # shellcheck disable=SC2034
   LAST_ERROR="$*"
-  printf 'Fehler: %s\n' "$*" >&2
+  printf '%s: %s\n' "$(t Fehler Error)" "$*" >&2
   exit 1
 }
 
@@ -66,11 +68,11 @@ contains() {
 }
 
 require_node() {
-  have node || die "Node.js fehlt (benötigt ≥ 23.6) – über den MoonPool-Proxy oder https://nodejs.org installieren."
+  have node || die "$(t "Node.js fehlt (benötigt ≥ 23.6) – über den MoonPool-Proxy oder https://nodejs.org installieren." "Node.js is missing (requires ≥ 23.6) – install it via the MoonPool proxy or https://nodejs.org.")"
   node -e '
     const [maj, min] = process.versions.node.split(".").map(Number);
     process.exit(maj > 23 || (maj === 23 && min >= 6) ? 0 : 1);
-  ' || die "Node.js $(node --version) ist zu alt (benötigt ≥ 23.6)."
+  ' || die "$(t "Node.js $(node --version) ist zu alt (benötigt ≥ 23.6)." "Node.js $(node --version) is too old (requires ≥ 23.6).")"
 }
 
 # kit_query WHAT: reads kit.json and prints tab separated lines.
@@ -132,7 +134,7 @@ default_agents() {
 normalize_agents() {
   local out="" a
   for a in $(split_list "$1"); do
-    contains "$a" "$KNOWN_AGENTS" || die "Unbekannter Agent: $a (bekannt: $KNOWN_AGENTS)"
+    contains "$a" "$KNOWN_AGENTS" || die "$(t "Unbekannter Agent: $a (bekannt: $KNOWN_AGENTS)" "Unknown agent: $a (known: $KNOWN_AGENTS)")"
     contains "$a" "$out" || out="${out:+$out }$a"
   done
   printf '%s' "$out"
@@ -199,6 +201,7 @@ json_config() {
     const fs = require("node:fs");
     const path = require("node:path");
     const [file, op, key, value] = process.argv.slice(1);
+    const en = process.env.MP_LANG === "en";
     // JSONC → JSON: drops comments and trailing commas outside of strings.
     function stripJsonc(text) {
       let out = "", comments = false;
@@ -236,7 +239,7 @@ json_config() {
     try {
       cfg = json.trim() ? JSON.parse(json) : {};
     } catch (e) {
-      console.error(`${file}: kein gültiges JSON (${e.message}) – bitte manuell prüfen`);
+      console.error(en ? `${file}: invalid JSON (${e.message}) – please check manually` : `${file}: kein gültiges JSON (${e.message}) – bitte manuell prüfen`);
       process.exit(1);
     }
     const keys = key.split(".");
@@ -259,9 +262,10 @@ json_config() {
     if (out === text) process.exit(0);
     if (comments) {
       const snippet = keys.reduceRight((inner, k) => ({ [k]: inner }), { [last]: op === "set" ? JSON.parse(value) : undefined });
+      const head = en ? `${file} contains comments and is not changed automatically.` : `${file} enthält Kommentare und wird nicht automatisch geändert.`;
       console.error(op === "set"
-        ? `${file} enthält Kommentare und wird nicht automatisch geändert. Bitte diesen Eintrag einfügen:\n${JSON.stringify(snippet, null, 2)}`
-        : `${file} enthält Kommentare und wird nicht automatisch geändert. Bitte den Eintrag ${key} entfernen.`);
+        ? `${head} ${en ? "Please add this entry:" : "Bitte diesen Eintrag einfügen:"}\n${JSON.stringify(snippet, null, 2)}`
+        : `${head} ${en ? `Please remove the entry ${key}.` : `Bitte den Eintrag ${key} entfernen.`}`);
       process.exit(4);
     }
     fs.mkdirSync(path.dirname(file), { recursive: true });

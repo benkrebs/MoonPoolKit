@@ -1,5 +1,7 @@
 # Sicherheit
 
+**Deutsch** · [English](SECURITY.en.md)
+
 ## Lücken melden
 
 Bitte **keine öffentlichen Issues** für Sicherheitsprobleme. Melde sie vertraulich über
@@ -32,4 +34,4 @@ MoonPool installiert Software auf deinem Rechner. Damit das nachvollziehbar blei
   (der Config-Editor zeigt Secret-Dateien nur nach ausdrücklichem „Anzeigen“, `reveal=1`).
 - Push-Relay: Mitteilungen und Watch-Daten sind Ende-zu-Ende-verschlüsselt (AES-256-GCM, AAD `v1|kid|push_type`,
   Schlüssel bleibt auf iPhone/Watch und Rechner). Das Relay sieht Metadaten (Geräte-Token, Topic, Zeitpunkt, Größe,
-  IP) und inhaltsarme Live-Activity-Daten (Zähler, Token-Summe, Kontingent) im Klartext; Details in `relay/README.md`.
+  IP) und inhaltsarme Live-Activity-Daten (Zähler, Token-Summe, Kontingent) im Klartext; Details in [`relay/README.md`](relay/README.md).

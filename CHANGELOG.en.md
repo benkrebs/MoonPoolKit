@@ -1,0 +1,24 @@
+# Changelog
+
+[Deutsch](CHANGELOG.md) · **English**
+
+Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Bilingual: German docs (canonical) with English versions (`*.en.md`); scripts and CLIs in English with `MOONPOOL_LANG=en` or an English `LANG`; `new-project.sh` then uses English templates (`<file>@en`).
+
+## [0.1.0] – 2026-11-14
+
+### Added
+- `asc-beta-feedback` (CLI `asc-feedback`, MCP server): TestFlight feedback and crashes → GitHub issues in the project backlog.
+- `testflight-upload` (CLI + MCP server): archive, upload and distribute Xcode apps to internal TestFlight testers.
+- Central credentials via the MoonPool proxy: `~/.config/moonpool/secrets.env` (environment > secrets.env > tool `.env`); `ASC_PRIVATE_KEY_PATH` aliases `ASC_KEY_PATH`.
+- Skills, subagents and the `beta-feedback/classify-feedback` prompt.
+- `kit.json` manifest and the third-party tool catalog (`catalog/tools.json` + schema).
+- Scripts `install.sh`, `setup-kit.sh`, `register-agents.sh` (Claude Code, Codex, omp, pi, Gemini CLI, OpenCode, herdr integrations).
+- Optional omp profile; CI for macOS and Linux.
+
+[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.1.0

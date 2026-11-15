@@ -1,5 +1,7 @@
 # MCP-Server
 
+**Deutsch** · [English](README.en.md)
+
 Jeder Server ist ein eigenständiges npm-Paket (Workspace des Root-Pakets):
 
 ```

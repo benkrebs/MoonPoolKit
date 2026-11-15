@@ -1,5 +1,7 @@
 # Skills
 
+**Deutsch** · [English](README.en.md)
+
 Ein Skill pro Ordner: `skills/<name>/SKILL.md` (+ optionale Zusatzdateien, Skripte, Referenzen).
 Format: [Agent Skills](https://agentskills.io) (Claude Code, Codex, omp, pi, Gemini CLI, OpenCode).
 

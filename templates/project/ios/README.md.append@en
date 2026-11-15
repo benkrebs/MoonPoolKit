@@ -1,0 +1,11 @@
+
+## iOS app
+```sh
+brew install xcodegen      # once
+xcodegen generate
+open {{NAME}}.xcodeproj
+```
+- Bundle ID: `{{BUNDLE_ID}}` · Team: in `project.yml` (`DEVELOPMENT_TEAM`, from `TESTFLIGHT_TEAM_ID`).
+- TestFlight: `testflight-upload upload -p . -m "What to test"` (settings in `.testflight.json`).
+- Beta feedback → issues: `asc-feedback sync` (settings in `.asc-feedback.json`).
+- The app has to be created once in App Store Connect (register the bundle ID, create the app).

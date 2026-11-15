@@ -1,5 +1,7 @@
 # Prompts
 
+**Deutsch** · [English](README.en.md)
+
 Ein Prompt pro Datei: `prompts/<bereich>/<name>.md`.
 
 ```markdown

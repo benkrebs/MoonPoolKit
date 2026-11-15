@@ -1,9 +1,14 @@
 # Changelog
 
+**Deutsch** · [English](CHANGELOG.en.md)
+
 Alle nennenswerten Änderungen. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 
 ## [Unreleased]
+
+### Neu
+- Zweisprachig: Doku auf Deutsch (kanonisch) mit englischer Fassung (`*.en.md`); Skripte und CLIs auf Englisch mit `MOONPOOL_LANG=en` bzw. englischem `LANG`; `new-project.sh` nutzt dann englische Vorlagen (`<datei>@en`).
 
 ## [0.1.0] – 2026-11-14
 

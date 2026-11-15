@@ -1,0 +1,10 @@
+
+## Web service
+```sh
+npm start                 # http://localhost:3000, health check /health
+npm test
+docker compose up --build
+```
+Deploy via [Coolify](https://coolify.io) with the "Docker Compose" build pack (webhook on push to `main`):
+set the host port via `WEB_PORT`/`WEB_BIND_ADDRESS` in Coolify, the external nginx forwards the domain there;
+the health check probes `/health`.

@@ -40,7 +40,7 @@ while [[ $# -gt 0 ]]; do
     --remote-mcp=*) remote_mcp="${1#*=}"; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h | --help) usage; exit 0 ;;
-    *) usage >&2; die "Unbekannte Option: $1" ;;
+    *) usage >&2; die "$(t "Unbekannte Option: $1" "Unknown option: $1")" ;;
   esac
 done
 
@@ -52,7 +52,7 @@ else
   agents="$(normalize_agents "$(default_agents)")"
 fi
 if [[ -z "$agents" ]]; then
-  say "register: keine Agents gewählt oder installiert – nichts zu tun"
+  say "register: $(t "keine Agents gewählt oder installiert – nichts zu tun" "no agents selected or installed – nothing to do")"
   exit 0
 fi
 
@@ -65,7 +65,7 @@ kit_mcp="$(kit_query mcp)"
 remote_rows=""
 for name in $(split_list "$remote_mcp"); do
   url="$(kit_query remote | awk -F'\t' -v n="$name" '$1 == n { print $2 }')"
-  [[ -n "$url" ]] || die "Unbekannter Remote-MCP-Server: $name (siehe kit.json → remote_mcp)"
+  [[ -n "$url" ]] || die "$(t "Unbekannter Remote-MCP-Server: $name (siehe kit.json → remote_mcp)" "Unknown remote MCP server: $name (see kit.json → remote_mcp)")"
   remote_rows="$remote_rows$name"$'\t'"$url"$'\n'
 done
 
@@ -99,7 +99,7 @@ link_set() {
 failures=""
 fail() {
   failures="$failures$1"$'\n'
-  warn "$1 fehlgeschlagen"
+  warn "$1 $(t fehlgeschlagen failed)"
 }
 
 # quiet CMD…: best effort (removing an entry that does not exist is fine).
@@ -138,12 +138,12 @@ json_mcp() {
   local agent="$1" file="$2" prefix="$3" name="$4" arg="$5" rc=0
   if [[ "$uninstall" == 0 ]]; then
     json_config "$file" set "$prefix.$name" "$arg" || rc=$?
-    if [[ $rc == 0 ]]; then say "  mcp     $agent: $name → $(tilde "$file")"; else fail "$agent: $name in $(tilde "$file") eintragen"; fi
+    if [[ $rc == 0 ]]; then say "  mcp     $agent: $name → $(tilde "$file")"; else fail "$(t "$agent: $name in $(tilde "$file") eintragen" "$agent: add $name to $(tilde "$file")")"; fi
   else
     json_config "$file" delete "$prefix.$name" "$arg" || rc=$?
     case $rc in
-      0) say "  mcp     $agent: $name entfernt aus $(tilde "$file")" ;;
-      3) say "  mcp     $agent: $name bleibt (zeigt nicht auf das Kit)" ;;
+      0) say "  mcp     $agent: $name $(t "entfernt aus" "removed from") $(tilde "$file")" ;;
+      3) say "  mcp     $agent: $name $(t "bleibt (zeigt nicht auf das Kit)" "kept (does not point to the kit)")" ;;
       *) fail "$agent: $name aus $(tilde "$file") entfernen" ;;
     esac
   fi
@@ -166,18 +166,18 @@ mcp_server() {
   case "$agent" in
     claude | codex | gemini)
       if ! have "$agent"; then
-        warn "$agent nicht im PATH – MCP-Server $name übersprungen"
+        warn "$(t "$agent nicht im PATH – MCP-Server $name übersprungen" "$agent not in PATH – MCP server $name skipped")"
         return 0
       fi
       if [[ "$uninstall" == 1 ]]; then
         if [[ "$DRY_RUN" == 1 ]] || cli_points_to_kit "$agent" "$name" "$target"; then
           case "$agent" in
-            claude) checked "claude: $name entfernt" claude mcp remove --scope user "$name" ;;
-            codex) checked "codex: $name entfernt" codex mcp remove "$name" ;;
-            gemini) checked "gemini: $name entfernt" gemini mcp remove --scope user "$name" ;;
+            claude) checked "claude: $name $(t entfernt removed)" claude mcp remove --scope user "$name" ;;
+            codex) checked "codex: $name $(t entfernt removed)" codex mcp remove "$name" ;;
+            gemini) checked "gemini: $name $(t entfernt removed)" gemini mcp remove --scope user "$name" ;;
           esac
         else
-          say "  mcp     $agent: $name bleibt (fehlt oder zeigt nicht auf das Kit)"
+          say "  mcp     $agent: $name $(t "bleibt (fehlt oder zeigt nicht auf das Kit)" "kept (missing or not pointing to the kit)")"
         fi
         return 0
       fi
@@ -226,7 +226,7 @@ for agent in $agents; do
     link_set "$kit_skills" "$dir"
     linked_skill_dirs="$linked_skill_dirs $dir"
   else
-    say "  skills  $(tilde "$dir") (bereits erledigt)"
+    say "  skills  $(tilde "$dir") ($(t "bereits erledigt" "already done"))"
   fi
   dir="$(agents_dir_for "$agent")"
   [[ -z "$dir" ]] || link_set "$kit_agents" "$dir"
@@ -247,21 +247,21 @@ if [[ "$uninstall" == 0 ]]; then
     # shellcheck disable=SC2086 # space separated list of validated ids
     while IFS=$'\t' read -r agent id; do
       if [[ -z "$id" ]]; then
-        say "herdr: keine Integration für $agent"
+        say "herdr: $(t "keine Integration für" "no integration for") $agent"
       else
         checked "herdr integration $id" herdr integration install "$id"
       fi
     done < <(catalog_herdr_integrations $agents)
   else
-    say "herdr: nicht installiert – Integrationen übersprungen"
+    say "herdr: $(t "nicht installiert – Integrationen übersprungen" "not installed – integrations skipped")"
   fi
 fi
 if [[ -n "$failures" ]]; then
-  say "$action: mit Fehlern beendet"
+  say "$action: $(t "mit Fehlern beendet" "finished with errors")"
   while IFS= read -r line; do
-    [[ -z "$line" ]] || say "  fehlgeschlagen: $line"
+    [[ -z "$line" ]] || say "  $(t fehlgeschlagen failed): $line"
   done < <(printf '%s' "$failures")
   [[ -z "${MOONPOOL_FAILURES_FILE:-}" ]] || printf '%s' "$failures" >>"$MOONPOOL_FAILURES_FILE"
   exit 1
 fi
-say "$action: fertig"
+say "$action: $(t fertig "done")"

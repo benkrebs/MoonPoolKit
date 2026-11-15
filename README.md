@@ -1,5 +1,7 @@
 # MoonPoolKit
 
+**Deutsch** · [English](README.en.md)
+
 Werkzeugkasten für **MoonPool** – Coding-Agents in herdr-Sitzungen, gesteuert von iPhone und Apple Watch über einen
 Gateway auf deinem Rechner. Das Kit enthält die eigenen Werkzeuge, Skills, Agents und Skripte, die der MoonPool-Proxy
 („MoonPool Gateway“, Menüleisten-App) per git installiert und aktuell hält, sowie den Katalog der fremden Werkzeuge,
@@ -21,7 +23,7 @@ Webseite: **https://moonpool.appriff.de** · Lizenz: [MIT](LICENSE) · Fremdkomp
 | [`kit.json`](kit.json) | Manifest der eigenen Bausteine (Pakete, Bins, MCP-Server, Skills, Agents, Skripte) |
 | `scripts/` | `install.sh` (Bootstrap), `setup-kit.sh`, `register-agents.sh`, `new-project.sh` |
 | `templates/project/` | Vorlagen für neue Projekte (base, ios, web) |
-| `relay/` | Push-Relay mit Ende-zu-Ende-Verschlüsselung (Docker/Coolify) |
+| `relay/` | Push-Relay mit Ende-zu-Ende-Verschlüsselung (Docker/Coolify), siehe [relay/README.md](relay/README.md) |
 
 Fremde Werkzeuge (herdr, Node.js, Coding-Agents, Ghostty, Container-Laufzeiten …) werden **nicht mitgeliefert**,
 sondern aus der jeweiligen Originalquelle installiert; ihre Bedingungen gelten (Hinweise im Katalog und im Proxy).
@@ -60,6 +62,10 @@ git clone https://github.com/benkrebs/MoonPoolKit.git ~/.local/share/moonpool/ki
 `setup-kit.sh` installiert die npm-Abhängigkeiten (`npm ci --omit=dev`), verlinkt `asc-feedback` und
 `testflight-upload` nach `~/.local/bin` (`--bin-dir`) und registriert alles bei den gewählten Agents. Die letzte
 Ausgabezeile ist `MOONPOOL_RESULT {json}`. Alle Skripte sind idempotent.
+
+**Sprache:** Skripte und CLIs melden sich auf Deutsch; Englisch mit `MOONPOOL_LANG=en` oder (ohne
+`MOONPOOL_LANG`) wenn `LC_ALL`/`LANG` mit `en` beginnt. `new-project.sh` legt dann auch die englischen Vorlagen an.
+MCP-Ergebnisse für Agents bleiben englisch.
 
 ## Kanäle und Updates
 
@@ -108,23 +114,3 @@ npm test && npm run typecheck && npm run lint:sh
 
 Node.js ≥ 23.6 führt TypeScript direkt aus (kein Build). Mehr in [CONTRIBUTING.md](CONTRIBUTING.md),
 Sicherheit und Lieferkette in [SECURITY.md](SECURITY.md), Änderungen in [CHANGELOG.md](CHANGELOG.md).
-
----
-
-## English
-
-MoonPoolKit is the public toolkit behind **MoonPool** (coding agents in herdr sessions, driven from iPhone and Apple
-Watch through a gateway on your computer). It contains MoonPool's own tools – `asc-feedback` (TestFlight feedback →
-GitHub issues) and `testflight-upload` (archive, upload and distribute iOS builds), both as CLI and MCP server –
-plus skills, subagents, an optional omp profile, the setup scripts, the push relay and a catalog of
-third-party tools that MoonPool installs from their original sources (never bundled).
-
-- **Install:** via the MoonPool Gateway menu bar app (recommended) or
-  `curl -fsSL https://moonpool.appriff.de/install.sh | bash`. The kit lives in `~/.local/share/moonpool/kit`.
-- **Channels:** `release` follows the highest `vX.Y.Z` tag, `main` gets development snapshots.
-- **Secrets:** entered in the gateway, stored in `~/.config/moonpool/secrets.env` (precedence: environment →
-  `secrets.env` → tool-specific `.env`).
-- **Agents:** `scripts/register-agents.sh` registers skills, agents and MCP servers with Claude Code, Codex, omp, pi,
-  Gemini CLI and OpenCode and installs the herdr integrations.
-- Licensed under [MIT](LICENSE); third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md);
-  website: https://moonpool.appriff.de

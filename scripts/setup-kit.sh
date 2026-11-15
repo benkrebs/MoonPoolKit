@@ -26,7 +26,7 @@ finish() {
   local code=$?
   if [[ $code -ne 0 ]]; then
     printf 'MOONPOOL_RESULT {"ok":false,"phase":%s,"error":%s,"failed":%s,"warnings":%s}\n' "$(json_string "$phase")" \
-      "$(json_string "${LAST_ERROR:-setup-kit.sh fehlgeschlagen (Schritt: $phase, Exit $code)}")" \
+      "$(json_string "${LAST_ERROR:-$(t "setup-kit.sh fehlgeschlagen (Schritt: $phase, Exit $code)" "setup-kit.sh failed (step: $phase, exit $code)")}")" \
       "$(json_array ${failed[@]+"${failed[@]}"})" "$(json_array ${warnings[@]+"${warnings[@]}"})"
   fi
 }
@@ -51,14 +51,14 @@ while [[ $# -gt 0 ]]; do
     --profile=*) profile="${1#*=}"; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h | --help) usage; exit 0 ;;
-    *) usage >&2; die "Unbekannte Option: $1" ;;
+    *) usage >&2; die "$(t "Unbekannte Option: $1" "Unknown option: $1")" ;;
   esac
 done
-[[ -n "$bin_dir" ]] || die "--bin-dir braucht ein Verzeichnis"
+[[ -n "$bin_dir" ]] || die "$(t "--bin-dir braucht ein Verzeichnis" "--bin-dir needs a directory")"
 
 phase="node"
 require_node
-have npm || die "npm fehlt (gehört zu Node.js)."
+have npm || die "$(t "npm fehlt (gehört zu Node.js)." "npm is missing (part of Node.js).")"
 version="$(kit_query version)"
 say "MoonPoolKit $version in $(tilde "$KIT_ROOT")"
 
@@ -71,11 +71,11 @@ fi
 
 # ---- npm dependencies (production only, all workspaces) ---------------------
 phase="npm"
-[[ -f "$KIT_ROOT/package-lock.json" ]] || die "package-lock.json fehlt in $KIT_ROOT"
+[[ -f "$KIT_ROOT/package-lock.json" ]] || die "$(t "package-lock.json fehlt in" "package-lock.json missing in") $KIT_ROOT"
 stamp="$KIT_ROOT/node_modules/.moonpool-install.sha"
 want="$( (cat "$KIT_ROOT/package-lock.json"; node --version) | cksum | cut -d' ' -f1)"
 if [[ -f "$stamp" && "$(cat "$stamp")" == "$want" ]]; then
-  say "npm: Abhängigkeiten aktuell"
+  say "npm: $(t "Abhängigkeiten aktuell" "dependencies up to date")"
 else
   say "npm: npm ci --omit=dev"
   if [[ "$DRY_RUN" == 1 ]]; then
@@ -92,7 +92,7 @@ phase="bins"
 say "bins → $(tilde "$bin_dir")"
 while IFS=$'\t' read -r name target; do
   [[ -n "$name" ]] || continue
-  [[ -f "$target" ]] || die "Bin-Ziel fehlt: $target"
+  [[ -f "$target" ]] || die "$(t "Bin-Ziel fehlt" "bin target missing"): $target"
   [[ -x "$target" ]] || run chmod +x "$target"
   link_into "$target" "$bin_dir/$name"
   linked_bins+=("$name")
@@ -100,7 +100,7 @@ done < <(kit_query bins)
 case ":$PATH:" in
   *":$bin_dir:"*) ;;
   *)
-    w="$(tilde "$bin_dir") ist nicht im PATH – z. B. in ~/.zshrc: export PATH=\"$bin_dir:\$PATH\""
+    w="$(tilde "$bin_dir") $(t "ist nicht im PATH – z. B. in ~/.zshrc:" "is not in PATH – e.g. in ~/.zshrc:") export PATH=\"$bin_dir:\$PATH\""
     warn "$w"
     warnings+=("$w")
     ;;
@@ -118,7 +118,7 @@ if [[ -n "$profile" ]]; then
         profile_files+=("$HOME/.omp/agent/$f")
       done
       ;;
-    *) die "Unbekanntes Profil: $profile (verfügbar: omp)" ;;
+    *) die "$(t "Unbekanntes Profil: $profile (verfügbar: omp)" "Unknown profile: $profile (available: omp)")" ;;
   esac
 fi
 
@@ -137,14 +137,14 @@ if [[ "$register" == 1 ]]; then
   rm -f "$failures_file"
   if [[ $rc -ne 0 ]]; then
     if [[ ${#failed[@]} -gt 0 ]]; then
-      LAST_ERROR="Registrierung fehlgeschlagen: $(printf '%s; ' "${failed[@]}" | sed 's/; $//')"
+      LAST_ERROR="$(t "Registrierung fehlgeschlagen" "Registration failed"): $(printf '%s; ' "${failed[@]}" | sed 's/; $//')"
     else
       LAST_ERROR="register-agents.sh fehlgeschlagen (Exit $rc)"
     fi
     exit 1
   fi
 else
-  say "register: übersprungen (--no-register)"
+  say "register: $(t übersprungen skipped) (--no-register)"
 fi
 
 phase="done"

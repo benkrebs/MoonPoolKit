@@ -1,6 +1,9 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2016 # single-quoted `node -e` programs are intentional
 # Helpers for scripts/new-project.sh (sourced; Bash 3.2 compatible – macOS ships /bin/bash 3.2).
+
+# shellcheck source=i18n.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh"
 # Requires: git, node; optional: gh (GitHub), curl (Coolify).
 
 NP_JSON=0
@@ -16,7 +19,7 @@ np_info() { printf '    %s\n' "$*"; }
 
 np_warn() {
   NP_WARNINGS+=("$*")
-  printf 'WARNUNG: %s\n' "$*" >&2
+  printf '%s: %s\n' "$(t WARNUNG WARNING)" "$*" >&2
 }
 
 # Build a JSON object from typed key/value pairs (values via argv, never interpolated into code).
@@ -60,14 +63,14 @@ np_emit_failure() {
   local msg=$1
   [ "$NP_FAILURE_EMITTED" = 0 ] || return 0
   NP_FAILURE_EMITTED=1
-  printf 'FEHLER: %s\n' "$msg" >&2
+  printf '%s: %s\n' "$(t FEHLER ERROR)" "$msg" >&2
   if [ "$NP_JSON" = 1 ] && [ "$NP_RESULT_PRINTED" = 0 ]; then
     NP_RESULT_PRINTED=1
     local json
     if command -v node >/dev/null 2>&1; then
       json=$(np_json_object ok b:false error "s:$msg" warnings "a:$(np_warnings_lines)")
     else
-      json='{"ok":false,"error":"node fehlt"}'
+      json="{\"ok\":false,\"error\":\"$(t "node fehlt" "node missing")\"}"
     fi
     printf 'MOONPOOL_RESULT %s\n' "$json"
   fi
@@ -98,7 +101,7 @@ try_run() {
 run_or_fail() {
   local what=$1
   shift
-  try_run "$@" || np_fail "$what fehlgeschlagen: $RUN_ERR"
+  try_run "$@" || np_fail "$what $(t fehlgeschlagen failed): $RUN_ERR"
 }
 
 # ---- secrets.env (dotenv, parsed – never sourced) ---------------------------
@@ -153,7 +156,7 @@ np_dotenv_value() {
 np_load_secrets() {
   local file=${MOONPOOL_SECRETS_FILE:-$HOME/.config/moonpool/secrets.env}
   [ -f "$file" ] || return 0
-  [ -r "$file" ] || { np_warn "Secrets-Datei nicht lesbar: $file"; return 0; }
+  [ -r "$file" ] || { np_warn "$(t "Secrets-Datei nicht lesbar" "Secrets file not readable"): $file"; return 0; }
   local line key val
   while IFS= read -r line || [ -n "$line" ]; do
     line=${line%$'\r'}
@@ -238,7 +241,8 @@ np_dir_state() {
 
 # Copies template layers into a directory and replaces {{KEY}} placeholders in text files.
 # Env: NP_LAYERS (newline-separated template dirs, applied in order), NP_DEST, NP_VAR_<KEY>=value.
-# Naming rules: `_gitignore` → `.gitignore`; `<file>.append` is appended to `<file>` from an earlier layer.
+# Naming rules: `_gitignore` → `.gitignore`; `<file>.append` is appended to `<file>` from an earlier layer;
+# file `<name>@en` replaces `<name>` when MP_LANG=en (German is the plain file; `@<other lang>` entries are skipped).
 NP_RENDER_JS='
 const fs = require("node:fs");
 const path = require("node:path");
@@ -251,10 +255,17 @@ const render = (buf, file) => {
   return Buffer.from(text, "utf8");
 };
 const dest = process.env.NP_DEST;
+const lang = process.env.MP_LANG === "en" ? "en" : "de";
 const walk = (dir, rel = "") => {
   for (const entry of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
     const src = path.join(dir, rel, entry.name);
-    let name = entry.name.replace(/^_gitignore/, ".gitignore");
+    let name = entry.name;
+    const variant = /@([a-z]{2})$/.exec(name);
+    if (variant) {
+      if (variant[1] !== lang) continue;
+      name = name.slice(0, -variant[0].length);
+    } else if (lang !== "de" && fs.existsSync(`${src}@${lang}`)) continue;
+    name = name.replace(/^_gitignore/, ".gitignore");
     const append = name.endsWith(".append");
     if (append) name = name.slice(0, -".append".length);
     const target = path.join(dest, rel, name);
@@ -299,18 +310,26 @@ np_asc_edit() {
 # ---- GitHub Projects v2 ----------------------------------------------------
 
 # Status options of the board (name|color|description). Existing options with the same name keep their id.
-NP_STATUS_OPTIONS='Backlog|GRAY|Noch nicht eingeplant
+if [ "$MP_LANG" = en ]; then
+  NP_STATUS_OPTIONS='Backlog|GRAY|Not planned yet
+Ready|BLUE|Ready to implement
+In progress|YELLOW|Being worked on
+In review|PURPLE|Waiting for review
+Done|GREEN|Done'
+else
+  NP_STATUS_OPTIONS='Backlog|GRAY|Noch nicht eingeplant
 Ready|BLUE|Bereit zur Umsetzung
 In progress|YELLOW|In Arbeit
 In review|PURPLE|Wartet auf Review
 Done|GREEN|Erledigt'
+fi
 
 # stdin: `gh project field-list --format json` output → stdout: GraphQL request body for updateProjectV2Field.
 np_status_mutation_body() {
   NP_STATUS_OPTIONS=$NP_STATUS_OPTIONS node -e '
     const input = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
     const field = (input.fields || []).find((f) => f.name === "Status" && Array.isArray(f.options));
-    if (!field) { console.error("Status-Feld nicht gefunden"); process.exit(3); }
+    if (!field) { console.error(process.env.MP_LANG === "en" ? "Status field not found" : "Status-Feld nicht gefunden"); process.exit(3); }
     const existing = new Map(field.options.map((o) => [o.name.toLowerCase(), o.id]));
     const options = process.env.NP_STATUS_OPTIONS.split("\n").map((line) => {
       const [name, color, description] = line.split("|");

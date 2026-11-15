@@ -1,5 +1,7 @@
 # asc-beta-feedback
 
+**Deutsch** · [English](README.en.md)
+
 Übernimmt TestFlight-Beta-Feedback in die Entwicklung: Screenshots mit Kommentaren und Crash-Reports aus App Store Connect werden analysiert und als GitHub-Issues (**fix** / **feature** / **improvement**) angelegt. Hat das Repo ein GitHub-Project, landen sie dort in der **Backlog**-Spalte.
 
 Läuft als **MCP-Server** (Claude Code & Co. triagieren interaktiv) und als **CLI** (`asc-feedback sync`, z. B. per Cron/GitHub Action). Funktioniert mit jedem iOS-Projekt: pro Projekt eine kleine `.asc-feedback.json`, die Zugangsdaten liegen global.
@@ -40,6 +42,8 @@ asc-feedback delete --imported   # übernommenes Feedback in App Store Connect l
 ```
 
 Ohne Bin-Link: `node ~/.local/share/moonpool/kit/mcp-servers/asc-beta-feedback/src/cli.ts <command>`.
+
+Die CLI-Ausgabe ist standardmäßig deutsch, englisch mit `MOONPOOL_LANG=en` bzw. englischem `LANG`/`LC_ALL`; MCP-Ergebnisse bleiben englisch.
 
 ### MCP-Server für Coding-Agents
 

@@ -186,6 +186,33 @@ after(async () => {
 // ---- tests -------------------------------------------------------------------
 
 describe("new-project.sh", () => {
+  test("English (MOONPOOL_LANG=en): @en template variants, English messages and board descriptions", async () => {
+    const home = newHome();
+    const r = await run(["--name", "enweb", "--template", "web", "--no-github", "--json"], { home, env: { MOONPOOL_LANG: "en" } });
+    assert.equal(r.code, 0, r.stderr);
+    const dir = join(home, "dev", "enweb");
+    const readme = readFileSync(join(dir, "README.md"), "utf8");
+    assert.match(readme, /^Created with `new-project.sh`/m);
+    assert.match(readme, /^## Web service$/m);
+    assert.doesNotMatch(readme, /Angelegt|Web-Dienst/);
+    assert.match(readFileSync(join(dir, "public", "index.html"), "utf8"), /<html lang="en">/);
+    assert.ok(!existsSync(join(dir, "README.md@en")) && !existsSync(join(dir, "public", "index.html@en")));
+    assertNoPlaceholders(dir);
+
+    const bad = await run(["--name", "-x", "--json"], { home, env: { MOONPOOL_LANG: "en" } });
+    assert.match(bad.result!.error ?? "", /^Invalid name/);
+  });
+
+  test("German default: @en variants are not copied", async () => {
+    const home = newHome();
+    const r = await run(["--name", "deweb", "--template", "web", "--no-github", "--json"], { home });
+    assert.equal(r.code, 0, r.stderr);
+    const dir = join(home, "dev", "deweb");
+    assert.match(readFileSync(join(dir, "README.md"), "utf8"), /^## Web-Dienst$/m);
+    assert.match(readFileSync(join(dir, "public", "index.html"), "utf8"), /<html lang="de">/);
+    assert.ok(!existsSync(join(dir, "README.md@en")));
+  });
+
   test("base + GitHub: files, labels, board with status columns, push, JSON result", async () => {
     const home = newHome();
     const r = await run(["--name", "demo", "--json"], { home });

@@ -1,5 +1,7 @@
 # omp-Profil (optional)
 
+**Deutsch** · [English](README.en.md)
+
 Ein schlankes Arbeitsprofil für [omp (Oh My Pi)](https://omp.sh):
 
 | Datei | Ziel | Inhalt |

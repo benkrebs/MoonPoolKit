@@ -56,7 +56,8 @@ export function startJob(command: string, args: string[], cwd: string, jobsDir =
     cwd,
     detached: true,
     stdio: ["ignore", fd, fd],
-    env: { ...process.env, FORCE_COLOR: "0" },
+    // MCP job output is read by agents: keep the CLI child English.
+    env: { ...process.env, FORCE_COLOR: "0", MOONPOOL_LANG: "en" },
   });
   child.unref();
   const meta: JobMeta = { id, command, args, cwd, pid: child.pid ?? -1, startedAt: new Date().toISOString(), logFile, resultFile };

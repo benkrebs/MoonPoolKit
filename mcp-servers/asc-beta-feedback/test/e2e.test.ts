@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, test } from "node:test";
 import { AnthropicAnalyzer, HeuristicAnalyzer } from "../src/analyze.ts";
-import { createContext, deleteFeedback, sync } from "../src/pipeline.ts";
+import { createContext, deleteFeedback, listFeedback, sync } from "../src/pipeline.ts";
 import type { FetchLike } from "../src/types.ts";
 import { TEST_PRIVATE_KEY, textCrash } from "./fixtures.ts";
 
@@ -297,6 +297,18 @@ test("sync --id: only the chosen feedback, skipped items included when chosen", 
   assert.equal(world.issues.length, 1);
   const rest = await sync(ctxFor(world), { ids: ["s2", "nope"] });
   assert.equal(rest.results.length, 0, "already imported / unknown ids are ignored");
+});
+
+test("list --crash: crash items carry log and analysis, screenshots stay as they are", async () => {
+  const world = createFakeWorld();
+  const plain = await listFeedback(ctxFor(world));
+  assert.ok(plain.every((f) => f.crash === undefined && f.crashLog === undefined));
+  const items = await listFeedback(ctxFor(world), { crash: true });
+  const crash = items.find((f) => f.id === "c2")!;
+  assert.match(crash.crash!.headline, /^EXC_BAD_ACCESS/);
+  assert.match(crash.crashLog!, /Exception Type/);
+  assert.equal(crash.crash!.signature, items.find((f) => f.id === "c1")!.crash!.signature, "same crash, same signature");
+  assert.ok(items.filter((f) => f.kind === "screenshot").every((f) => f.crash === undefined));
 });
 
 test("sync --dry-run writes nothing", async () => {

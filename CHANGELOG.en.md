@@ -8,6 +8,7 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 
 ### Added
 - Bilingual: German docs (canonical) with English versions (`*.en.md`); scripts and CLIs in English with `MOONPOOL_LANG=en` or an English `LANG`; `new-project.sh` then uses English templates (`<file>@en`).
+- `asc-feedback list --crash`: crashes with crash log and analysis (headline, frames, signature) – for the feedback view of the MoonPool app.
 
 ## [0.1.0] – 2026-11-14
 

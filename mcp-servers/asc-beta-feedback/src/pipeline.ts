@@ -87,12 +87,21 @@ export interface ListOptions {
   kinds?: FeedbackKind[];
   since?: string;
   limit?: number;
+  /** Crash items: load the crash log and its analysis (one extra request per crash). */
+  crash?: boolean;
 }
+
+/** Longest crash log a listing carries (the full log goes into the issue's asset branch on import). */
+const LISTED_CRASH_LOG_CHARS = 64_000;
 
 export interface ListedFeedback extends Feedback {
   /** Issue number if already imported. */
   importedAs?: number;
   skipped?: boolean;
+  /** `crash: true` only: analysis of the crash log. */
+  crash?: CrashInfo;
+  /** `crash: true` only: the crash log (cut at LISTED_CRASH_LOG_CHARS). */
+  crashLog?: string;
 }
 
 /** Newest first, annotated with import state. */
@@ -106,12 +115,31 @@ export async function listFeedback(ctx: Context, opts: ListOptions = {}): Promis
   ]);
   const skipped = readSkipped(ctx);
   const version = ctx.cfg.feedback.version;
-  return lists
+  const items: ListedFeedback[] = lists
     .flat()
     .filter((f) => !version || f.build?.version === version)
     .sort((a, b) => b.createdDate.localeCompare(a.createdDate))
     .slice(0, opts.limit)
     .map((f) => ({ ...f, importedAs: index.byFeedbackId.get(f.id), skipped: skipped.has(f.id) || undefined }));
+  if (opts.crash) {
+    const crashes = items.filter((f) => f.kind === "crash");
+    // A few at a time: App Store Connect rate-limits bursts.
+    for (let i = 0; i < crashes.length; i += 4) {
+      await Promise.all(
+        crashes.slice(i, i + 4).map(async (f) => {
+          try {
+            const log = await ctx.asc.getCrashLog(f.id);
+            if (!log) return;
+            f.crash = parseCrashLog(log);
+            f.crashLog = log.length > LISTED_CRASH_LOG_CHARS ? `${log.slice(0, LISTED_CRASH_LOG_CHARS)}\n…` : log;
+          } catch (e) {
+            ctx.log(`  ! crash log failed for ${f.id}: ${e instanceof Error ? e.message : e}`);
+          }
+        }),
+      );
+    }
+  }
+  return items;
 }
 
 export interface DeleteResult {

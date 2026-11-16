@@ -30,6 +30,7 @@ Optionen:
   -s, --since <datum>     Feedback vor diesem ISO-Datum ignorieren
   -k, --kind <art>        screenshot | crash (wiederholbar)
       --include-skipped   sync: als nicht umsetzbar eingestufte Einträge neu bewerten
+      --crash             list: Crash-Log und Analyse der Abstürze mitliefern
       --bundle-id <id>    init: Bundle-ID
       --repo <owner/name> init: GitHub-Repository
       --id <id>           sync/delete: nur diese Feedback-ID (wiederholbar)
@@ -62,6 +63,7 @@ Options:
   -s, --since <date>      ignore feedback before this ISO date
   -k, --kind <kind>       screenshot | crash (repeatable)
       --include-skipped   sync: re-evaluate items judged as not actionable
+      --crash             list: include crash log and analysis of crashes
       --bundle-id <id>    init: bundle identifier
       --repo <owner/name> init: GitHub repository
       --id <id>           sync/delete: only this feedback id (repeatable)
@@ -85,6 +87,7 @@ const { positionals, values } = parseArgs({
     since: { type: "string", short: "s" },
     kind: { type: "string", short: "k", multiple: true },
     "include-skipped": { type: "boolean" },
+    crash: { type: "boolean" },
     "bundle-id": { type: "string" },
     repo: { type: "string" },
     force: { type: "boolean" },
@@ -174,7 +177,7 @@ async function main(): Promise<number> {
     }
     case "list": {
       const ctx = createContext(projectDir);
-      const items = await listFeedback(ctx, { kinds, since: values.since, limit: limit ?? 50 });
+      const items = await listFeedback(ctx, { kinds, since: values.since, limit: limit ?? 50, crash: values.crash });
       if (values.json) {
         print(items);
         return 0;
@@ -185,6 +188,7 @@ async function main(): Promise<number> {
         console.log(
           `${f.createdDate.slice(0, 16)}  ${f.kind.padEnd(10)} ${state.padEnd(8)} ${(f.build?.version ?? "?") + " (" + (f.build?.buildNumber ?? "?") + ")"}  ${f.device.model ?? ""}  ${comment}`,
         );
+        if (f.crash) console.log(`                  ↳ ${f.crash.headline}`);
       }
       return 0;
     }

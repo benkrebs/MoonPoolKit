@@ -9,6 +9,7 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 
 ### Neu
 - Zweisprachig: Doku auf Deutsch (kanonisch) mit englischer Fassung (`*.en.md`); Skripte und CLIs auf Englisch mit `MOONPOOL_LANG=en` bzw. englischem `LANG`; `new-project.sh` nutzt dann englische Vorlagen (`<datei>@en`).
+- `asc-feedback list --crash`: Abstürze mit Crash-Log und Analyse (Headline, Frames, Signatur) – für die Feedback-Ansicht der MoonPool-App.
 
 ## [0.1.0] – 2026-11-14
 

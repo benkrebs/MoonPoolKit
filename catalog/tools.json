@@ -117,7 +117,9 @@
         "repo": "Homebrew/brew"
       },
       "install": [],
-      "update": {},
+      "update": {
+        "*": "brew update"
+      },
       "herdr_integration": null,
       "restart": null,
       "note": {
@@ -159,10 +161,15 @@
           "command": "xcode-select --install",
           "platforms": [
             "darwin"
-          ]
+          ],
+          "terminal": true
         }
       ],
       "update": {},
+      "update_hint": {
+        "de": "Apple aktualisiert die Command Line Tools über die Softwareaktualisierung (Systemeinstellungen → Allgemein → Softwareupdate), Xcode über den App Store.",
+        "en": "Apple updates the Command Line Tools through Software Update (System Settings → General → Software Update), Xcode through the App Store."
+      },
       "herdr_integration": null,
       "restart": null,
       "note": {
@@ -273,6 +280,10 @@
       "update": {
         "brew": "brew upgrade git"
       },
+      "update_hint": {
+        "de": "Die Git-Version der Command Line Tools aktualisiert Apple über die Softwareaktualisierung (Systemeinstellungen → Allgemein → Softwareupdate). Eine aktuelle Version installiert „brew install git“; sie geht dann im PATH vor.",
+        "en": "Apple updates the Command Line Tools' git through Software Update (System Settings → General → Software Update). “brew install git” installs a current version that then comes first on the PATH."
+      },
       "herdr_integration": null,
       "restart": null,
       "note": {
@@ -327,18 +338,28 @@
           ],
           "platforms": [
             "darwin"
-          ]
+          ],
+          "terminal": true
         },
         {
           "method": "script",
           "command": "curl -fsSL https://tailscale.com/install.sh | sh",
           "platforms": [
             "linux"
-          ]
+          ],
+          "terminal": true
         }
       ],
       "update": {
-        "cask": "brew upgrade --cask tailscale-app"
+        "cask": "brew upgrade --cask tailscale-app",
+        "brew": "brew upgrade tailscale"
+      },
+      "update_terminal": [
+        "cask"
+      ],
+      "update_hint": {
+        "de": "Die Tailscale-App aktualisiert sich selbst: Tailscale-Menü → „Nach Updates suchen …“ (App-Store-Version über den App Store). Unter Linux über den Paketmanager.",
+        "en": "The Tailscale app updates itself: Tailscale menu → “Check for Updates…” (App Store version through the App Store). On Linux, through the package manager."
       },
       "herdr_integration": null,
       "restart": null,
@@ -786,6 +807,64 @@
       }
     },
     {
+      "id": "pi-web",
+      "name": "PI WEB",
+      "category": "dev",
+      "description": {
+        "de": "Weboberfläche für pi-Sitzungen – in MoonPool die dritte Ansicht eines pi-Panes",
+        "en": "Web UI for pi sessions – the third view of a pi pane in MoonPool"
+      },
+      "homepage": "https://github.com/Gang-of-Beads/pi-web",
+      "github": "Gang-of-Beads/pi-web",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/Gang-of-Beads/pi-web/blob/main/LICENSE"
+      },
+      "required": false,
+      "default": false,
+      "group": null,
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "pi-web"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "npm",
+        "package": "@gang-of-beads/pi-web"
+      },
+      "install": [
+        {
+          "method": "npm",
+          "command": "npm install -g @gang-of-beads/pi-web && pi-web install",
+          "requires": [
+            "npm"
+          ]
+        }
+      ],
+      "update": {
+        "npm": "npm install -g @gang-of-beads/pi-web@latest && pi-web restart"
+      },
+      "herdr_integration": null,
+      "restart": null,
+      "note": {
+        "de": "Braucht pi ab 1.5.2 und Node.js ab 22.19 mit npm. „pi-web install“ richtet zwei Benutzerdienste ein (launchd bzw. systemd) auf 127.0.0.1:8504; MoonPool zeigt PI WEB über das Gateway an.",
+        "en": "Needs pi 1.5.2 or newer and Node.js 22.19 or newer with npm. “pi-web install” sets up two user services (launchd or systemd) on 127.0.0.1:8504; MoonPool shows PI WEB through the gateway."
+      },
+      "post_install": {
+        "de": "In MoonPool im Pane eines pi-Agents die Ansicht „PI WEB“ wählen; prüfen mit „pi-web doctor“.",
+        "en": "In MoonPool, pick the “PI WEB” view in a pi agent's pane; check with “pi-web doctor”."
+      }
+    },
+    {
       "id": "ghostty",
       "name": "Ghostty",
       "category": "terminal",
@@ -836,6 +915,10 @@
       ],
       "update": {
         "cask": "brew upgrade --cask ghostty"
+      },
+      "update_hint": {
+        "de": "Ghostty aktualisiert sich selbst: Ghostty-Menü → „Check for Updates…“.",
+        "en": "Ghostty updates itself: Ghostty menu → “Check for Updates…”."
       },
       "herdr_integration": null,
       "restart": null,
@@ -893,6 +976,10 @@
       "update": {
         "cask": "brew upgrade --cask orbstack"
       },
+      "update_hint": {
+        "de": "OrbStack aktualisiert sich selbst: OrbStack-Menü → „Check for Updates…“.",
+        "en": "OrbStack updates itself: OrbStack menu → “Check for Updates…”."
+      },
       "herdr_integration": null,
       "restart": null,
       "note": {
@@ -939,11 +1026,19 @@
           "command": "brew install --cask docker-desktop",
           "requires": [
             "brew"
-          ]
+          ],
+          "terminal": true
         }
       ],
       "update": {
         "cask": "brew upgrade --cask docker-desktop"
+      },
+      "update_terminal": [
+        "cask"
+      ],
+      "update_hint": {
+        "de": "Docker Desktop aktualisiert sich selbst: Docker Desktop → Einstellungen → Software-Updates.",
+        "en": "Docker Desktop updates itself: Docker Desktop → Settings → Software updates."
       },
       "herdr_integration": null,
       "restart": null,
@@ -1113,7 +1208,7 @@
         },
         {
           "method": "script",
-          "command": "curl -fsSL https://raw.githubusercontent.com/coollabsio/coolify-cli/main/scripts/install.sh | bash"
+          "command": "curl -fsSL https://raw.githubusercontent.com/coollabsio/coolify-cli/main/scripts/install.sh | bash -s -- --user"
         }
       ],
       "update": {

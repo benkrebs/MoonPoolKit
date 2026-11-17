@@ -136,6 +136,7 @@ an der Lockfile neu erzeugen. Das Push-Relay (`relay/`) hat keine npm-Laufzeitab
 | Codex CLI | 0.169.0 (npm `@openai/codex`) | Apache-2.0 | https://github.com/openai/codex/blob/main/LICENSE | nur aus Originalquelle installiert (npm/Homebrew) |
 | Gemini CLI | 0.68.0 (npm `@google/gemini-cli`) | Apache-2.0 | https://github.com/google-gemini/gemini-cli/blob/main/LICENSE | nur aus Originalquelle installiert (npm/Homebrew) |
 | OpenCode | 1.19.5 (npm `opencode-ai`) | MIT | https://github.com/anomalyco/opencode/blob/dev/LICENSE | nur aus Originalquelle installiert (npm/offizielles Installationsskript) |
+| PI WEB | 2.202611.1 (npm `@gang-of-beads/pi-web`) | MIT | https://github.com/Gang-of-Beads/pi-web/blob/main/LICENSE | nur aus Originalquelle installiert (npm), optional; das Gateway leitet nur lokal an den PI-WEB-Dienst weiter |
 | Ghostty | 1.4.0 | MIT | https://github.com/ghostty-org/ghostty/blob/main/LICENSE | nur aus Originalquelle installiert (Homebrew-Cask/ghostty.org), optional |
 | Tailscale (tailscaled, CLI) | 1.104.7 | BSD-3-Clause | https://github.com/tailscale/tailscale/blob/main/LICENSE | nur aus Originalquelle installiert |
 | Tailscale macOS-App (GUI) | 1.104.7 (Cask `tailscale-app`) | LicenseRef-Tailscale-Proprietary | https://tailscale.com/terms | nur aus Originalquelle installiert (Mac App Store/Cask/tailscale.com); GUI nicht quelloffen, siehe https://github.com/tailscale/tailscale#other-clients |

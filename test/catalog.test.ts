@@ -37,6 +37,7 @@ interface InstallStep {
   command: string;
   requires?: string[];
   platforms?: string[];
+  terminal?: boolean;
 }
 interface Tool {
   id: string;
@@ -53,6 +54,7 @@ interface Tool {
   latest: { source: string; package?: string; cask?: string } | null;
   install: InstallStep[];
   update: Record<string, string>;
+  update_terminal?: string[];
   herdr_integration: string | null;
   restart: string | null;
   note: Text | null;
@@ -186,6 +188,7 @@ test("cross-field rules: unique ids, groups, defaults, install/update consistenc
         assert.ok(step.requires?.includes(step.method === "npm" ? "npm" : "brew"), `${t.id}: ${step.method} step must declare requires`);
       }
     }
+    for (const m of t.update_terminal ?? []) assert.ok(m in t.update, `${t.id}: update_terminal ${m} has no update command`);
     const pkg = t.latest?.source === "npm" ? t.latest.package : undefined;
     if (pkg) {
       assert.ok(t.install.some((s) => s.method === "npm" && s.command.includes(pkg)) || t.update.npm?.includes(pkg), `${t.id}: npm package differs`);
@@ -220,6 +223,17 @@ test("minimum tool set of the contract", () => {
   assert.equal(byId("coolify").required, false);
 });
 
+test("commands needing sudo or a TTY are marked to run in a Terminal window", () => {
+  // pkg installer (Tailscale), links into the root-owned /usr/local/bin (Docker Desktop), GUI installer (CLT).
+  for (const id of ["tailscale", "docker-desktop"]) {
+    assert.ok(byId(id).install.filter((s) => s.method === "cask").every((s) => s.terminal === true), `${id}: cask install`);
+    assert.deepEqual(byId(id).update_terminal, ["cask"], `${id}: cask update`);
+  }
+  assert.equal(byId("xcode-clt").install[0]?.terminal, true);
+  // Coolify's script installs to /usr/local/bin with sudo unless --user.
+  assert.ok(byId("coolify").install.filter((s) => s.method === "script").every((s) => s.command.endsWith("| bash -s -- --user")));
+});
+
 test("herdr integrations match `herdr integration install` targets", () => {
   const herdrTargets = ["pi", "omp", "claude", "codex", "opencode"];
   for (const t of tools) {
@@ -241,7 +255,7 @@ test("license review: proprietary tools are never preselected and carry terms no
   }
   for (const id of ["omp", "pi", "opencode"]) assert.match(byId(id).note?.de ?? "", /nicht mit einem Claude-Abo/, id);
   assert.deepEqual(byId("claude").install.map((s) => s.method), ["script", "cask"]);
-  assert.deepEqual(byId("xcode-clt").install, [{ method: "script", command: "xcode-select --install", platforms: ["darwin"] }]);
+  assert.deepEqual(byId("xcode-clt").install, [{ method: "script", command: "xcode-select --install", platforms: ["darwin"], terminal: true }]);
 });
 
 test("kit.json matches the repository", () => {

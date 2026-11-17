@@ -108,7 +108,8 @@
         "method": { "$ref": "#/$defs/method" },
         "command": { "type": "string", "minLength": 1 },
         "requires": { "type": "array", "uniqueItems": true, "items": { "enum": ["brew", "npm"] } },
-        "platforms": { "$ref": "#/$defs/platforms" }
+        "platforms": { "$ref": "#/$defs/platforms" },
+        "terminal": { "description": "Needs a terminal (sudo/admin password, interactive installer): runs in a Terminal window on macOS, the job ends when the tool shows up.", "type": "boolean" }
       }
     },
     "tool": {
@@ -142,6 +143,13 @@
           "propertyNames": { "enum": ["npm", "brew", "cask", "script", "self", "*"] },
           "additionalProperties": { "type": "string", "minLength": 1 }
         },
+        "update_terminal": {
+          "description": "Optional: update methods (keys of update) whose command needs a terminal (sudo/admin password); a separate list keeps update a plain method → command map.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["npm", "brew", "cask", "script", "self", "*"] }
+        },
+        "update_hint": { "description": "Optional: how to update the tool when MoonPool cannot (self-updating GUI app outside Homebrew, system component). Shown instead of an update button.", "$ref": "#/$defs/optionalText" },
         "herdr_integration": { "description": "Target for `herdr integration install`.", "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
         "restart": { "description": "What has to restart after an update (\"herdr\": restart flow).", "anyOf": [{ "enum": ["herdr"] }, { "type": "null" }] },
         "note": { "$ref": "#/$defs/optionalText" },

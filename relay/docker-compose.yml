@@ -12,6 +12,12 @@ services:
     ports:
       - "${RELAY_BIND_ADDRESS:-0.0.0.0}:${RELAY_PORT:-8089}:8080"
     restart: unless-stopped
+    logging:
+      # Logs stay small and short-lived (privacy policy of the website): at most 2 × 10 MB, deleted with the container.
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
     stop_grace_period: 15s
     read_only: true
     cap_drop:

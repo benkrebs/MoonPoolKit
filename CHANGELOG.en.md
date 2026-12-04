@@ -6,7 +6,11 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-04
+
 ### Added
+- MoonPool Gateway 0.3.0 as a notarized Mac app (`MoonPool-Gateway.zip`): PI WEB as web view for pi panes, beta feedback with crash reports, Live Activity with 5h/7d quota, watch complication “Agents + quota”.
+- Catalog: PI WEB (`pi-web`), `update_hint` for self-updating apps, Terminal execution for installs needing the admin password (Tailscale, Docker Desktop, Xcode CLT); Coolify CLI without sudo.
 - Bilingual: German docs (canonical) with English versions (`*.en.md`); scripts and CLIs in English with `MOONPOOL_LANG=en` or an English `LANG`; `new-project.sh` then uses English templates (`<file>@en`).
 - `asc-feedback list --crash`: crashes with crash log and analysis (headline, frames, signature) – for the feedback view of the MoonPool app.
 
@@ -21,5 +25,6 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 - Scripts `install.sh`, `setup-kit.sh`, `register-agents.sh` (Claude Code, Codex, omp, pi, Gemini CLI, OpenCode, herdr integrations).
 - Optional omp profile; CI for macOS and Linux.
 
-[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.1.0

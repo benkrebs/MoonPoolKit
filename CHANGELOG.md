@@ -7,7 +7,11 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-04
+
 ### Neu
+- MoonPool Gateway 0.3.0 als notarisierte Mac-App (`MoonPool-Gateway.zip`): PI WEB als Web-Ansicht für pi-Panes, Beta-Feedback mit Crash-Reports, Live Activity mit 5h/7d-Kontingent, Watch-Komplikation „Agents + Kontingent“.
+- Katalog: PI WEB (`pi-web`), `update_hint` für Apps, die sich selbst aktualisieren, Terminal-Ausführung für Installationen mit Admin-Passwort (Tailscale, Docker Desktop, Xcode CLT); Coolify-CLI ohne sudo.
 - Zweisprachig: Doku auf Deutsch (kanonisch) mit englischer Fassung (`*.en.md`); Skripte und CLIs auf Englisch mit `MOONPOOL_LANG=en` bzw. englischem `LANG`; `new-project.sh` nutzt dann englische Vorlagen (`<datei>@en`).
 - `asc-feedback list --crash`: Abstürze mit Crash-Log und Analyse (Headline, Frames, Signatur) – für die Feedback-Ansicht der MoonPool-App.
 
@@ -23,5 +27,6 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 - Optionales omp-Profil (`profiles/omp`).
 - CI für macOS und Linux (Tests, Typecheck, shellcheck, Katalog-Validierung, Docker-Builds).
 
-[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.1.0

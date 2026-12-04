@@ -76,7 +76,7 @@ describe("setup-kit.sh", () => {
     assert.equal(r.code, 0, r.stderr + r.stdout);
     const res = result(r.last);
     assert.equal(res.ok, true);
-    assert.equal(res.version, "0.1.0");
+    assert.equal(res.version, JSON.parse(readFileSync(join(SOURCE, "kit.json"), "utf8")).version);
     assert.equal(res.bin_dir, join(e.home, ".local/bin"));
     assert.deepEqual(res.bins, ["asc-feedback", "testflight-upload"]);
     assert.deepEqual(res.agents, ALL.split(","));

@@ -1,0 +1,136 @@
+/* Shared by the feedback, inbox and autark panels: folder bar, thumbnails, lightbox. */
+
+.mp-feedback-dirbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.mp-feedback-dirchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 320px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(1, 11, 44, 0.45);
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.mp-feedback-dirchip:hover {
+  border-color: var(--line-strong);
+  background: var(--hover);
+  color: var(--fg);
+}
+
+.mp-feedback-thumb {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: rgba(1, 11, 44, 0.6);
+  display: grid;
+  place-items: center;
+  cursor: zoom-in;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.mp-feedback-thumb:hover {
+  border-color: rgba(31, 232, 242, 0.55);
+  transform: translateY(-1px);
+}
+
+.mp-feedback-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mp-feedback-thumb__more {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(1, 11, 44, 0.85);
+  color: var(--fg);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mp-feedback-lightbox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  background: rgba(0, 4, 20, 0.5);
+  border-radius: var(--radius);
+}
+
+.mp-feedback-lightbox img {
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.mp-feedback-lightbox__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(1, 11, 44, 0.7);
+  border-radius: 999px;
+}
+
+.mp-feedback-lightbox__nav.is-prev {
+  left: 8px;
+}
+
+.mp-feedback-lightbox__nav.is-next {
+  right: 8px;
+}
+
+.mp-feedback-lightbox__fail {
+  padding: 40px;
+}
+
+.mp-feedback-lightbox__strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.mp-feedback-lightbox__strip button {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  opacity: 0.6;
+  cursor: pointer;
+  background: none;
+}
+
+.mp-feedback-lightbox__strip button.is-on {
+  opacity: 1;
+  border-color: var(--glow);
+}
+
+.mp-feedback-lightbox__strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

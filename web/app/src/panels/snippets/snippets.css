@@ -1,0 +1,126 @@
+.mp-snippets {
+  container-type: inline-size;
+}
+
+.mp-snippets-search {
+  min-width: 120px;
+}
+
+.mp-snippets-search .mp-input {
+  width: 100%;
+}
+
+.mp-snippets-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 10px;
+  outline: none;
+}
+
+@container (min-width: 620px) {
+  .mp-snippets-list {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+.mp-snippets-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(10, 42, 102, 0.28), rgba(4, 23, 63, 0.2));
+  cursor: default;
+  min-width: 0;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+
+.mp-snippets-card:hover {
+  border-color: var(--line-strong);
+  background: linear-gradient(180deg, rgba(10, 42, 102, 0.4), rgba(4, 23, 63, 0.3));
+}
+
+.mp-snippets-card.is-selected {
+  border-color: rgba(31, 232, 242, 0.55);
+  box-shadow: var(--shadow-glow);
+}
+
+.mp-snippets-card__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mp-snippets-card__title {
+  flex: 1 1 auto;
+  font-weight: 600;
+  font-size: var(--fs);
+}
+
+.mp-snippets-card__meta {
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.mp-snippets-pin {
+  color: var(--glow-soft);
+  flex: none;
+}
+
+.mp-snippets-card__body {
+  margin: 0;
+  font: 12px/1.4 var(--mono);
+  color: var(--muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mp-snippets-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.85;
+}
+
+.mp-snippets-card:hover .mp-snippets-card__actions,
+.mp-snippets-card.is-selected .mp-snippets-card__actions {
+  opacity: 1;
+}
+
+.mp-snippets-target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+
+.mp-snippets-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mp-snippets-editor .mp-input {
+  width: 100%;
+}
+
+.mp-snippets-editor__content {
+  width: 100%;
+  min-height: 180px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  resize: vertical;
+}
+
+.mp-snippets-hint {
+  margin-right: auto;
+  font-size: var(--fs-xs);
+}

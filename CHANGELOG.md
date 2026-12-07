@@ -7,6 +7,9 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 
 ## [Unreleased]
 
+### Neu
+- MoonPool Web (`web/`): MoonPool im Browser als Docker-Compose-Dienst für Coolify – Anmeldung mit Benutzername/Passwort (scrypt-Hash aus der Umgebung, `hash-password`) und 4-stelligem Code als Popup in der MoonPool-iOS-App, Sessions mit Leerlauf- und absolutem Ablauf, Rate-Limits, Origin-Prüfung; leitet REST, `/raw`, `/web` (PI WEB) und den WebSocket mit dem serverseitigen Gateway-Token an den Gateway weiter. CI testet und baut das Image.
+
 ## [0.2.0] – 2026-12-04
 
 ### Neu

@@ -1,0 +1,64 @@
+/* MoonPool Web design tokens – palette from the MoonPool logo (moon pool ring, cyan light seams, sparkles). */
+:root {
+  --abyss: #010f3b;
+  --deep: #02194c;
+  --surface: #0a2a66;
+  --tide: #237aa6;
+  --glow: #1fe8f2;
+  --glow-soft: #7efdfe;
+  --foam: #befbfe;
+  --steel: #8fa6cf;
+
+  --bg: #010b2c;
+  --bg-elev: #031848;
+  --panel: #04173f;
+  --panel-2: #06204f;
+  --raised: #0a2a66;
+  --hover: rgba(126, 253, 254, 0.06);
+  --press: rgba(126, 253, 254, 0.12);
+  --selected: rgba(31, 232, 242, 0.12);
+  --line: rgba(143, 166, 207, 0.16);
+  --line-strong: rgba(143, 166, 207, 0.3);
+  --fg: #e6f4ff;
+  --fg-2: #bcd0ea;
+  --muted: #8ea7c7;
+  --faint: #5d7499;
+  --accent: var(--glow);
+  --accent-2: var(--tide);
+  --accent-fg: #00142e;
+
+  --working: var(--glow);
+  --blocked: #ff6b8a;
+  --done: #3be0a0;
+  --idle: #6c84a6;
+  --unknown: #4a5d7e;
+  --warning: #f5c76e;
+  --info: #5aa9ff;
+  --new: #ffd84d;
+  --danger: var(--blocked);
+  --success: var(--done);
+
+  --term-bg: #010f3b;
+  --term-fg: #e6f4ff;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-1: 0 1px 2px rgba(0, 4, 20, 0.4);
+  --shadow-2: 0 8px 28px rgba(0, 4, 24, 0.55), 0 1px 0 rgba(126, 253, 254, 0.04) inset;
+  --shadow-glow: 0 0 0 1px rgba(31, 232, 242, 0.35), 0 0 18px rgba(31, 232, 242, 0.18);
+
+  --font: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+
+  --topbar-h: 48px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: dark;
+}

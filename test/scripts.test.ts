@@ -24,7 +24,7 @@ interface Env {
 function setup(stubs: string[] = STUBS): Env {
   const root = mkdtempSync(join(tmpdir(), "moonpoolkit-scripts-"));
   const kit = join(root, "kit");
-  const skip = new Set(["node_modules", ".git", "website", "relay", "templates"]);
+  const skip = new Set(["node_modules", ".git", "website", "relay", "web", "templates"]);
   cpSync(SOURCE, kit, { recursive: true, filter: (src) => !skip.has(basename(src)) });
   const home = join(root, "home");
   mkdirSync(home);

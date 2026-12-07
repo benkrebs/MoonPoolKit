@@ -1,0 +1,573 @@
+/* Issues panel. */
+.mp-issues {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.mp-issues-toolbar {
+  gap: 8px;
+}
+
+.mp-issues-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  color: var(--fg);
+  text-decoration: none;
+  font-size: var(--fs);
+  white-space: nowrap;
+}
+
+.mp-issues-repo b {
+  font-weight: 650;
+}
+
+.mp-issues-repo svg {
+  margin-left: 4px;
+  color: var(--faint);
+}
+
+.mp-issues-repo:hover svg {
+  color: var(--glow);
+}
+
+@container (max-width: 520px) {
+  .mp-issues-repo {
+    display: none;
+  }
+
+  .mp-issues-newbtn .mp-btn__label {
+    display: none;
+  }
+}
+
+.mp-issues-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
+}
+
+.mp-issues-body {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* ---- list ---- */
+.mp-issues-listpane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mp-issues.is-wide .mp-issues-listpane[style] {
+  flex: none;
+}
+
+.mp-issues-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(10, 42, 102, 0.18), transparent);
+}
+
+.mp-issues-search {
+  flex: 1 1 160px;
+  min-width: 140px;
+  max-width: 340px;
+}
+
+.mp-issues-filters__count {
+  margin-left: 3px;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-issues-filters__reset {
+  font-size: var(--fs-sm);
+}
+
+.mp-issues-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  outline: none;
+}
+
+.mp-issues-list__more,
+.mp-issues-list__foot {
+  padding: 6px 12px;
+  font-size: var(--fs-xs);
+}
+
+.mp-issues-list__foot {
+  flex: none;
+  border-top: 1px solid var(--line);
+}
+
+.mp-issues-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(143, 166, 207, 0.08);
+  background: rgba(143, 166, 207, 0.035);
+  cursor: pointer;
+  transition: background 0.12s var(--ease), border-color 0.12s var(--ease), box-shadow 0.12s var(--ease);
+}
+
+.mp-issues-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: rgba(63, 185, 80, 0.7);
+}
+
+.mp-issues-row.is-closed::before {
+  background: rgba(171, 125, 248, 0.7);
+}
+
+.mp-issues-row:hover {
+  background: var(--hover);
+  border-color: var(--line);
+}
+
+.mp-issues-row.is-selected {
+  background: var(--selected);
+  border-color: rgba(31, 232, 242, 0.35);
+  box-shadow: 0 0 0 1px rgba(31, 232, 242, 0.12), 0 0 16px rgba(31, 232, 242, 0.08);
+}
+
+.mp-issues-row.is-fresh {
+  border-color: rgba(255, 216, 77, 0.3);
+}
+
+.mp-issues-row__icon {
+  padding-top: 1px;
+  flex: none;
+  display: inline-flex;
+}
+
+.mp-issues-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mp-issues-row__title {
+  font-weight: 600;
+  color: var(--fg);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mp-issues-row__labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mp-issues-row__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.mp-issues-row__comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mp-issues-row__thumb {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel-2);
+  cursor: zoom-in;
+}
+
+.mp-issues-row__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mp-issues-row__thumb span {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* ---- detail ---- */
+.mp-issues-detailpane {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mp-issues.is-wide .mp-issues-detailpane {
+  background: linear-gradient(180deg, rgba(6, 32, 79, 0.35), rgba(4, 23, 63, 0.15));
+}
+
+.mp-issues-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+.mp-issues-detailbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mp-issues-detailbar__crumb {
+  padding-left: 6px;
+  font-size: var(--fs-sm);
+}
+
+.mp-issues-detail__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px 28px;
+}
+
+.mp-issues-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mp-issues-head__title {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--fg);
+  word-break: break-word;
+}
+
+.mp-issues-head__title .mp-iconbtn {
+  vertical-align: middle;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.mp-issues-head__title:hover .mp-iconbtn {
+  opacity: 1;
+}
+
+.mp-issues-head__num {
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.mp-issues-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+}
+
+.mp-issues-head__meta b {
+  color: var(--fg-2);
+}
+
+.mp-issues-head__meta svg {
+  vertical-align: -1px;
+}
+
+.mp-issues-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-weight: 650;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.mp-issues-state:hover:not(:disabled) {
+  filter: brightness(1.2);
+}
+
+.mp-issues-inline-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.mp-issues-inline-side .mp-issues-side__sec {
+  padding: 0;
+  border: 0;
+  min-width: 160px;
+}
+
+.mp-issues-detail__cols {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.mp-issues-thread {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mp-issues-part {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.mp-issues-part__box {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(143, 166, 207, 0.035);
+  overflow: hidden;
+}
+
+.mp-issues-part.is-first .mp-issues-part__box {
+  border-color: rgba(56, 189, 247, 0.3);
+}
+
+.mp-issues-part.is-pending {
+  opacity: 0.55;
+}
+
+.mp-issues-part__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(143, 166, 207, 0.05);
+  font-size: var(--fs-sm);
+}
+
+.mp-issues-part.is-first .mp-issues-part__head {
+  background: rgba(31, 232, 242, 0.06);
+}
+
+.mp-issues-part__head a {
+  text-decoration: none;
+}
+
+.mp-issues-part__head a:hover {
+  color: var(--glow);
+}
+
+.mp-issues-part__body {
+  padding: 10px 14px 12px;
+}
+
+.mp-issues-part__empty {
+  margin: 0;
+  font-style: italic;
+}
+
+.mp-issues-reply {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.mp-issues-reply__box {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mp-issues-reply__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mp-issues-side {
+  flex: none;
+  width: 240px;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mp-issues-side__sec {
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mp-issues-side__sec header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.mp-issues-side__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: var(--fs-sm);
+}
+
+.mp-issues-side__people {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--fs-sm);
+}
+
+.mp-issues-inline-side .mp-issues-side__people {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mp-issues-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--fg-2);
+  text-decoration: none;
+}
+
+.mp-issues-person:hover {
+  color: var(--glow);
+}
+
+.mp-issues-side__dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.mp-issues-side__dl dt {
+  color: var(--muted);
+}
+
+.mp-issues-side__dl dd {
+  margin: 0;
+  color: var(--fg-2);
+  text-align: right;
+}
+
+.mp-issues-side__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+}
+
+.mp-issues-side__links .mp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mp-issues-side__danger {
+  color: var(--danger) !important;
+}
+
+@container (max-width: 520px) {
+  .mp-issues-detail__scroll {
+    padding: 12px 12px 24px;
+  }
+
+  .mp-issues-part > .mp-issues-avatar,
+  .mp-issues-reply > .mp-issues-avatar {
+    display: none;
+  }
+}
+
+.mp-issues-banner {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 199, 110, 0.1);
+  border: 1px solid rgba(245, 199, 110, 0.3);
+  color: #ffe0a3;
+  font-size: var(--fs-sm);
+}

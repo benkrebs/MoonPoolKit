@@ -24,6 +24,7 @@ Webseite: **https://moonpool.appriff.de** · Lizenz: [MIT](LICENSE) · Fremdkomp
 | `scripts/` | `install.sh` (Bootstrap), `setup-kit.sh`, `register-agents.sh`, `new-project.sh` |
 | `templates/project/` | Vorlagen für neue Projekte (base, ios, web) |
 | `relay/` | Push-Relay mit Ende-zu-Ende-Verschlüsselung (Docker/Coolify), siehe [relay/README.md](relay/README.md) |
+| `web/` | MoonPool Web: MoonPool im Browser mit Anmeldung + zweitem Faktor aus der iOS-App, leitet an den Gateway weiter (Docker/Coolify), siehe [web/README.md](web/README.md) |
 
 Fremde Werkzeuge (herdr, Node.js, Coding-Agents, Ghostty, Container-Laufzeiten …) werden **nicht mitgeliefert**,
 sondern aus der jeweiligen Originalquelle installiert; ihre Bedingungen gelten (Hinweise im Katalog und im Proxy).

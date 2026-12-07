@@ -1,0 +1,47 @@
+{
+  "name": "moonpool-web",
+  "version": "0.1.0",
+  "description": "MoonPool Web: browser variant of MoonPool – login with second factor from the iOS app, proxies the MoonPool gateway",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "start": "node server/main.ts",
+    "dev": "node scripts/dev.ts",
+    "build": "vite build app",
+    "test": "node --test \"test/**/*.test.ts\" \"app/src/lib/*.test.ts\"",
+    "typecheck": "tsc -p . && tsc -p app",
+    "hash-password": "node scripts/hash-password.ts"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "^1.2.5",
+    "@preact/signals": "^2.11.4",
+    "@types/node": "^26.6.5",
+    "@types/ws": "^8.18.1",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "codemirror": "^6.0.2",
+    "dockview-core": "^8.11.1",
+    "dompurify": "^3.5.1",
+    "highlight.js": "^11.12.0",
+    "lucide-preact": "^1.88.0",
+    "marked": "^18.4.0",
+    "preact": "^10.29.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

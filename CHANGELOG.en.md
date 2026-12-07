@@ -6,6 +6,9 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 
 ## [Unreleased]
 
+### Added
+- MoonPool Web (`web/`): MoonPool in the browser as a Docker Compose service for Coolify – sign-in with user name/password (scrypt hash from the environment, `hash-password`) and a 4-digit code shown as a popup in the MoonPool iOS app, sessions with idle and absolute expiry, rate limits, Origin check; proxies REST, `/raw`, `/web` (PI WEB) and the WebSocket to the gateway with the server-side gateway token. CI tests it and builds the image.
+
 ## [0.2.0] – 2026-12-04
 
 ### Added

@@ -30,7 +30,7 @@ function stub(bin: string, name: string, body: string) {
 function setup(tags: string[]): Env {
   const root = mkdtempSync(join(tmpdir(), "moonpoolkit-install-"));
   const origin = join(root, "origin");
-  const skip = new Set(["node_modules", ".git", "website", "relay", "templates"]);
+  const skip = new Set(["node_modules", ".git", "website", "relay", "web", "templates"]);
   cpSync(SOURCE, origin, { recursive: true, filter: (src) => !skip.has(basename(src)) });
   const git = (...args: string[]) => execFileSync("git", ["-C", origin, ...args], { env: { ...process.env, ...GIT_ENV }, stdio: "pipe" });
   git("init", "-q", "-b", "main");

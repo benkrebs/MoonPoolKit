@@ -81,6 +81,9 @@ docker build -t moonpool-web . && docker run --rm -it moonpool-web hash-password
 Das Skript fragt das Passwort zweimal ab (ohne Anzeige) und gibt `MOONPOOL_WEB_PASSWORD_HASH=scrypt:…` aus.
 Nicht-interaktiv: `printf '%s\n' "$PASSWORT" | npm run -s hash-password`.
 
+Ohne Terminal: In der MoonPool-App unter Server → „Passwort-Hash für MoonPool Web“ (Gateway ab Feature
+`web-password-hash`, `POST /api/web-login/hash`) – Passwort zweimal eingeben, Zeile kopieren.
+
 Ein neuer Hash (oder ein anderer Benutzername) meldet alle Browser ab.
 
 ### 3. Ressource anlegen

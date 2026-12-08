@@ -8,6 +8,7 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 
 ### Added
 - MoonPool Web (`web/`): MoonPool in the browser as a Docker Compose service for Coolify – sign-in with user name/password (scrypt hash from the environment, `hash-password`) and a 4-digit code shown as a popup in the MoonPool iOS app, sessions with idle and absolute expiry, rate limits, Origin check; proxies REST, `/raw`, `/web` (PI WEB) and the WebSocket to the gateway with the server-side gateway token. CI tests it and builds the image.
+- MoonPool Web: Tailscale sidecar in the compose stack – only the container joins the tailnet (tag `tag:moonpool-web`, `--shields-up`, policy limited to the Mac's gateway port), the host needs no Tailscale; runs on your own network or e.g. on Hetzner. New required variable `TS_AUTHKEY`.
 
 ## [0.2.0] – 2026-12-04
 

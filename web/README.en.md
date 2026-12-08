@@ -13,9 +13,10 @@ Second factor: the gateway generates a 4-digit code and shows it as a popup in t
 notification + message to open apps). You type the code into the browser.
 
 ```
-Browser ──HTTPS (external nginx/Traefik)──▶ moonpool-web (Coolify, Docker Compose)
+Browser ──HTTPS (external nginx/Traefik)──▶ moonpool-web (Docker Compose: Coolify, Hetzner, own network …)
                                               │  session cookie (user/password from env + 2FA)
-                                              └─HTTP + WebSocket, Bearer <gateway token>──▶ Gateway (Mac) ──▶ herdr
+                                              └─tailnet (sidecar tag:moonpool-web), HTTP + WebSocket,
+                                                Bearer <gateway token>──▶ Gateway (Mac) ──▶ herdr
 Gateway ──push (APNs direct / relay, E2E) + WS message──▶ MoonPool iOS app: popup with the 4-digit code
 ```
 
@@ -39,22 +40,51 @@ Gateway ──push (APNs direct / relay, E2E) + WS message──▶ MoonPool iOS
 15 s). `web_login*` messages are filtered out of the browser's WebSocket and `/api/web-login/*` is blocked for the
 browser (`404`): the code only ever goes to the phone.
 
-## Setup on Coolify
+## Setup (Docker Compose, e.g. Coolify)
 
-### 1. Make the gateway reachable
+### 1. Tailnet access for the container
 
-- **Tailscale (recommended):** add the Coolify host to the tailnet; `MOONPOOL_GATEWAY_URL` is the Mac's Tailscale
-  IP or MagicDNS name, e.g. `http://100.101.102.103:7777` or `https://mac.tailnet.ts.net`.
-- **LAN:** with `--tailscale` the gateway only accepts loopback + tailnet. Allow the VM on the Mac in
-  `~/.config/moonpool/secrets.env`:
+The compose stack ships its own Tailscale client (service `tailscale`, image `tailscale/tailscale`). `web` shares its
+network namespace (`network_mode: service:tailscale`) and reaches the gateway via the Mac's Tailscale IP. **Only this
+stack** joins the tailnet – the host (Coolify VM, Hetzner server, machine on your own network) needs neither Tailscale
+nor a route to the Mac. The gateway already accepts tailnet addresses; `MOONPOOL_ALLOW_CLIENTS` is not needed.
 
-  ```bash
-  MOONPOOL_ALLOW_CLIENTS=192.168.1.50        # Coolify VM IP; several comma-separated, CIDR allowed
-  ```
+1. **Tailnet policy** (admin console → Access controls): create a tag and allow the container only the gateway port
+   on the Mac. Note: a rule with `"src": ["*"]` also matches tagged devices – switch the default "allow all" rule to
+   `autogroup:member`.
 
-  or start with `moonpool-gateway --allow-client 192.168.1.50`, then restart the gateway.
+   ```jsonc
+   {
+     "tagOwners": { "tag:moonpool-web": ["autogroup:admin"] },
+     "hosts":     { "moonpool-mac": "100.101.102.103" },          // the Mac's Tailscale IP
+     "grants": [
+       // your own devices as before
+       { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },
+       // MoonPool Web: only the gateway (7777) or `tailscale serve` (443) on the Mac
+       { "src": ["tag:moonpool-web"], "dst": ["moonpool-mac"], "ip": ["tcp:7777", "tcp:443"] }
+     ]
+   }
+   ```
 
-Check from the Coolify host: `curl http://<gateway>/api/health`. Gateway token: `moonpool-gateway --print-token`.
+   A tagged device drops its creator's permissions – the container gets nothing beyond this rule. The sidecar also
+   runs with `--shields-up`: nobody in the tailnet can connect to the container.
+2. **Auth key** (admin console → Settings → Keys → *Generate auth key*): *Reusable* on, *Ephemeral* off,
+   *Tags* → `tag:moonpool-web`. Set it as `TS_AUTHKEY`. It is only used for the first login (`TS_AUTH_ONCE`); the
+   node key then lives in the volume `tailscale-state` (or `TS_STATE_DIR`). An expired auth key does not log the
+   container out; tagged devices have no key expiry.
+3. `MOONPOOL_GATEWAY_URL` = the Mac's Tailscale IP, e.g. `http://100.101.102.103:7777` (for `tailscale serve` use
+   MagicDNS, see below – the certificate does not match the IP).
+
+The sidecar needs `/dev/net/tun` plus `NET_ADMIN` and `NET_RAW` (no other capabilities, `no-new-privileges`) so that
+`web`'s fetch and WebSocket reach the tailnet without a proxy. It turns healthy once it has a tailnet address; only
+then does `web` start.
+
+**MagicDNS** (`https://mac.tailnet.ts.net` with `tailscale serve` on the Mac): set `TS_ACCEPT_DNS=true` and allow
+`tcp:443` in the policy.
+
+Check: `docker compose exec tailscale tailscale status` (Mac listed?) and
+`docker compose exec tailscale wget -qO- http://100.101.102.103:7777/api/health` → `{"ok":true,…}`.
+Gateway token: `moonpool-gateway --print-token`.
 
 ### 2. Create the password hash
 
@@ -62,8 +92,7 @@ Format `scrypt:<N>:<r>:<p>:<salt>:<hash>` (no `$`, so Compose does not interpola
 
 ```bash
 cd web && npm run hash-password                      # Node ≥ 23.6, no npm install needed
-docker compose run --rm web hash-password            # in web/, once .env has user, gateway URL and token
-docker build -t moonpool-web . && docker run --rm -it moonpool-web hash-password
+docker build -t moonpool-web . && docker run --rm -it moonpool-web hash-password   # without compose (no TS key yet)
 ```
 
 The script asks twice without echo and prints `MOONPOOL_WEB_PASSWORD_HASH=scrypt:…`. Non-interactive:
@@ -76,16 +105,19 @@ Without a terminal: in the MoonPool app under server → "Password hash for Moon
 
 1. New resource → *Public/Private Repository* → `https://github.com/benkrebs/MoonPoolKit`, branch `main`.
 2. Build Pack **Docker Compose**, Base Directory `/web`, Docker Compose Location `/docker-compose.yml`.
-3. Environment: `MOONPOOL_WEB_USER`, `MOONPOOL_WEB_PASSWORD_HASH`, `MOONPOOL_GATEWAY_URL`, `MOONPOOL_GATEWAY_TOKEN`
-   (mark token and hash as secret), see [Configuration](#configuration).
+3. Environment: `TS_AUTHKEY`, `MOONPOOL_WEB_USER`, `MOONPOOL_WEB_PASSWORD_HASH`, `MOONPOOL_GATEWAY_URL`,
+   `MOONPOOL_GATEWAY_TOKEN` (mark key, token and hash as secret), see [Configuration](#configuration).
 4. Port: `WEB_PORT` (default `8090`), `WEB_BIND_ADDRESS` (the VM's LAN IP; `127.0.0.1` behind Coolify's Traefik).
+   The port mapping sits on service `tailscale` because `web` uses its network.
 5. Data directory: set `WEB_DATA_DIR` to an absolute path owned by UID 1000:
    `sudo mkdir -p /srv/moonpool-web && sudo chown 1000:1000 /srv/moonpool-web`. If it is not writable the service
    keeps sessions and layouts in memory only and logs this command at startup.
 6. Deploy and check `curl http://<vm>:8090/health` → `{"ok":true,"version":"…","gateway":"up"}`.
 
-The container has a `HEALTHCHECK`, runs as `node` (UID 1000) with a read-only root filesystem (`/tmp` tmpfs), no
-capabilities and `no-new-privileges`; logs are capped at 2 × 10 MB.
+The `web` container has a `HEALTHCHECK`, runs as `node` (UID 1000) with a read-only root filesystem (`/tmp` tmpfs),
+no capabilities and `no-new-privileges`; logs are capped at 2 × 10 MB per container.
+
+Without Coolify (own network, Hetzner …): `cp .env.example .env`, fill in the values, `docker compose up -d --build`.
 
 ### 4. HTTPS in front: nginx or Traefik
 
@@ -124,9 +156,9 @@ server {
 }
 ```
 
-**Traefik (e.g. Coolify's proxy):** set the domain on service `web` as `https://moonpool.example.org:8080` (container
-port). Traefik forwards WebSockets and sets `X-Forwarded-*` out of the box; restrict the port mapping with
-`WEB_BIND_ADDRESS=127.0.0.1`.
+**Traefik (e.g. Coolify's proxy):** set the domain on service `tailscale` as `https://moonpool.example.org:8080`
+(`web`'s container port, listening in the sidecar's network). Traefik forwards WebSockets and sets `X-Forwarded-*`
+out of the box; restrict the port mapping with `WEB_BIND_ADDRESS=127.0.0.1`.
 
 `COOKIE_SECURE=auto` sets `Secure` based on `X-Forwarded-Proto`; set `COOKIE_SECURE=true` to be explicit.
 
@@ -137,11 +169,16 @@ port). Traefik forwards WebSockets and sets `X-Forwarded-*` out of the box; rest
 | `WEB_BIND_ADDRESS` | no (compose only) | `0.0.0.0` | host address of the port mapping |
 | `WEB_PORT` | no (compose only) | `8090` | host port; container port is fixed `8080` |
 | `WEB_DATA_DIR` | no (compose only) | `./data` | host directory mounted to `/data`; UID 1000 |
+| `TS_AUTHKEY` | yes (compose only) | – | Tailscale auth key tagged `tag:moonpool-web` (reusable, not ephemeral) |
+| `TS_STATE_DIR` | no (compose only) | volume `tailscale-state` | Tailscale state (node key); or an absolute host path |
+| `TS_HOSTNAME` | no (compose only) | `moonpool-web` | device name in the tailnet |
+| `TS_EXTRA_ARGS` | no (compose only) | `--advertise-tags=tag:moonpool-web --shields-up` | extra `tailscale up` flags; tag must match the auth key |
+| `TS_ACCEPT_DNS` | no (compose only) | `false` | `true` = resolve MagicDNS names (`*.ts.net`) |
 | `PORT` | no | `8080` | container port |
 | `DATA_DIR` | no | `/data` | data directory inside the container |
 | `MOONPOOL_WEB_USER` | yes | – | user name (1–64 chars `A–Z a–z 0–9 . _ @ -`) |
 | `MOONPOOL_WEB_PASSWORD_HASH` | yes | – | `scrypt:<N>:<r>:<p>:<salt>:<hash>` from `hash-password` |
-| `MOONPOOL_GATEWAY_URL` | yes | – | e.g. `http://100.101.102.103:7777` or `https://mac.tailnet.ts.net` |
+| `MOONPOOL_GATEWAY_URL` | yes | – | tailnet address, e.g. `http://100.101.102.103:7777` or `https://mac.tailnet.ts.net` |
 | `MOONPOOL_GATEWAY_TOKEN` | yes | – | gateway token (`moonpool-gateway --print-token`) |
 | `MOONPOOL_WEB_2FA` | no | `app` | `app` = code from the iOS app; `off` for tests only (logged as warning) |
 | `SESSION_IDLE_MIN` | no | `720` | sign-out after this many idle minutes |

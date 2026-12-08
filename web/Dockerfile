@@ -22,7 +22,7 @@ COPY --from=build /src/server ./server
 COPY --from=build /src/scripts ./scripts
 COPY --from=build /src/app/dist ./app/dist
 
-# `docker compose run --rm web hash-password` (the base image's entrypoint executes commands found in PATH).
+# `docker run --rm -it moonpool-web hash-password` (the base image's entrypoint executes commands found in PATH).
 # /data belongs to the runtime user, so an unmounted container still works; a bind mount needs chown 1000:1000.
 RUN printf '#!/bin/sh\nexec node /app/scripts/hash-password.ts "$@"\n' > /usr/local/bin/hash-password \
  && chmod 755 /usr/local/bin/hash-password \

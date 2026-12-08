@@ -1,21 +1,71 @@
 # Coolify: Build Pack "Docker Compose", Base Directory "/web", Docker Compose Location "/docker-compose.yml".
+# Runs anywhere (own network, Hetzner, …): a Tailscale sidecar puts only this stack into the tailnet, the host stays
+# out. `web` shares the sidecar's network namespace, so it reaches the gateway on the Mac via its Tailscale IP;
+# a tailnet policy limits the sidecar (tag:moonpool-web) to the gateway port on the Mac (see README).
 # Published as a host port; TLS and the domain are handled by an external nginx/Traefik (WebSocket upgrade needed).
 #   WEB_BIND_ADDRESS  host address of the port mapping (default 0.0.0.0; better the VM's LAN IP + firewall)
 #   WEB_PORT          host port the external proxy forwards to (default 8090); container port is fixed 8080
 #   WEB_DATA_DIR      host directory for sessions and layouts (default ./data); must belong to uid 1000:
 #                     mkdir -p <dir> && sudo chown 1000:1000 <dir>
 #   TRUSTED_PROXIES   must contain the proxy (X-Forwarded-For/-Proto/-Host are only honoured from these addresses)
-# The gateway on the Mac must be reachable from this host: Coolify host in the tailnet, or on the Mac
-# MOONPOOL_ALLOW_CLIENTS=<VM-IP> in ~/.config/moonpool/secrets.env (see README).
-# Password hash: docker compose run --rm web hash-password (MOONPOOL_WEB_PASSWORD_HASH is optional for compose
-# only so that this works before the hash exists; the server refuses to start without it).
+#   TS_AUTHKEY        Tailscale auth key (tagged tag:moonpool-web, reusable, not ephemeral); only used for the first
+#                     login, the node key then lives in TS_STATE_DIR
+#   TS_STATE_DIR      Tailscale state (default: named volume tailscale-state; or an absolute host path)
+#   TS_HOSTNAME       machine name in the tailnet (default moonpool-web)
+#   TS_EXTRA_ARGS     flags for `tailscale up` (default: advertise tag:moonpool-web, refuse incoming connections)
+# Password hash: npm run hash-password, or docker build -t moonpool-web . && docker run --rm -it moonpool-web
+# hash-password (MOONPOOL_WEB_PASSWORD_HASH is optional for compose; the server refuses to start without it).
 services:
+  tailscale:
+    image: tailscale/tailscale:stable
+    hostname: ${TS_HOSTNAME:-moonpool-web}
+    # The ports of `web` are published here because `web` lives in this network namespace.
+    ports:
+      - "${WEB_BIND_ADDRESS:-0.0.0.0}:${WEB_PORT:-8090}:8080"
+    volumes:
+      - "${TS_STATE_DIR:-tailscale-state}:/var/lib/tailscale"
+    # Kernel networking (TUN): web's fetch/WebSocket reach tailnet addresses directly, without a proxy.
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY:?TS_AUTHKEY fehlt – Tailscale-Auth-Key mit tag:moonpool-web (Admin-Konsole → Settings → Keys)}
+      - TS_HOSTNAME=${TS_HOSTNAME:-moonpool-web}
+      - TS_EXTRA_ARGS=${TS_EXTRA_ARGS:---advertise-tags=tag:moonpool-web --shields-up}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=false
+      - TS_AUTH_ONCE=true
+      - TS_ACCEPT_DNS=${TS_ACCEPT_DNS:-false}
+      - TS_ENABLE_HEALTH_CHECK=true
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:9002
+    healthcheck:
+      # /healthz is 200 once the node has a tailnet address.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9002/healthz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
   web:
     build:
       context: .
       dockerfile: Dockerfile
-    ports:
-      - "${WEB_BIND_ADDRESS:-0.0.0.0}:${WEB_PORT:-8090}:8080"
+    network_mode: "service:tailscale"
+    depends_on:
+      tailscale:
+        condition: service_healthy
     volumes:
       - "${WEB_DATA_DIR:-./data}:/data"
     restart: unless-stopped
@@ -38,7 +88,7 @@ services:
       - DATA_DIR=/data
       - MOONPOOL_WEB_USER=${MOONPOOL_WEB_USER:?MOONPOOL_WEB_USER fehlt – Benutzername für die Web-Anmeldung, z. B. ben}
       - MOONPOOL_WEB_PASSWORD_HASH=${MOONPOOL_WEB_PASSWORD_HASH:-}
-      - MOONPOOL_GATEWAY_URL=${MOONPOOL_GATEWAY_URL:?MOONPOOL_GATEWAY_URL fehlt – Adresse des Gateways, z. B. http://100.101.102.103:7777}
+      - MOONPOOL_GATEWAY_URL=${MOONPOOL_GATEWAY_URL:?MOONPOOL_GATEWAY_URL fehlt – Tailscale-Adresse des Gateways, z. B. http://100.101.102.103:7777}
       - MOONPOOL_GATEWAY_TOKEN=${MOONPOOL_GATEWAY_TOKEN:?MOONPOOL_GATEWAY_TOKEN fehlt – auf dem Mac moonpool-gateway --print-token}
       - MOONPOOL_WEB_2FA=${MOONPOOL_WEB_2FA:-app}
       - SESSION_IDLE_MIN=${SESSION_IDLE_MIN:-720}
@@ -46,3 +96,6 @@ services:
       - COOKIE_SECURE=${COOKIE_SECURE:-auto}
       - TRUSTED_PROXIES=${TRUSTED_PROXIES:-127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
       - LOG_LEVEL=${LOG_LEVEL:-info}
+
+volumes:
+  tailscale-state:

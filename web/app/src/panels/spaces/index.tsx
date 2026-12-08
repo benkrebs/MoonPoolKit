@@ -7,6 +7,8 @@ import {
   ArrowUpDown,
   ChevronDown,
   ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   CircleDot,
   Copy,
   Ellipsis,
@@ -250,6 +252,13 @@ function Panel({ ctx }: PanelProps<Params>) {
     const next = value ?? !isCollapsed;
     if (next === isCollapsed) return;
     setCollapsed(next ? [...collapsed, id] : collapsed.filter((c) => c !== id));
+  };
+  // All workspaces collapsed → expand all (tabs visible); otherwise collapse all.
+  const allCollapsed = groups.length > 0 && groups.every((g) => collapsedSet.has(g.id));
+  const toggleAll = (): void => {
+    const ids = new Set(groups.map((g) => g.id));
+    const others = collapsed.filter((c) => !ids.has(c));
+    setCollapsed(allCollapsed ? others : [...others, ...ids]);
   };
 
   const open = (row: PaneRow): void => {
@@ -636,6 +645,14 @@ function Panel({ ctx }: PanelProps<Params>) {
           }
         />
         <IconButton icon={grouped ? ListTree : List} label={grouped ? tr("Nach Workspace gruppiert", "Grouped by workspace") : tr("Flache Liste", "Flat list")} active={grouped} onClick={() => setGrouped(!grouped)} />
+        {grouped && groups.length > 0 ? (
+          <IconButton
+            icon={allCollapsed ? ChevronsUpDown : ChevronsDownUp}
+            label={allCollapsed ? tr("Alle aufklappen (Tabs zeigen)", "Expand all (show tabs)") : tr("Alle zuklappen", "Collapse all")}
+            disabled={filtering}
+            onClick={toggleAll}
+          />
+        ) : null}
         <IconButton icon={ScrollText} label={enriched ? tr("Angereichert (Live-Vorschau)", "Enriched (live preview)") : tr("Kompakt", "Compact")} active={enriched} onClick={() => setLayout(enriched ? "compact" : "enriched")} />
         <IconButton icon={Plus} variant="primary" label={tr("Neu …", "New …")} onClick={(e: MouseEvent) => newMenu(e.currentTarget as HTMLElement)} />
       </Toolbar>

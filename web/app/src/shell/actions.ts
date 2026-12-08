@@ -47,7 +47,7 @@ export interface FilesParams {
   follow?: boolean;
 }
 
-export type FileMode = "view" | "edit" | "split";
+export type FileMode = "view" | "wysiwyg" | "edit" | "split";
 
 export interface FileParams {
   path: string;

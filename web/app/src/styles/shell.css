@@ -101,10 +101,9 @@
 }
 
 .mp-quota-chip {
-  display: grid;
-  grid-template-columns: auto 64px auto;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   height: 26px;
   padding: 0 9px;
   border-radius: var(--radius-sm);
@@ -123,6 +122,22 @@
 .mp-quota-chip b {
   font-weight: 600;
   color: var(--fg);
+}
+
+.mp-quota-chip__win {
+  display: inline-grid;
+  grid-template-columns: auto 48px auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.mp-quota-chip__win + .mp-quota-chip__win {
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.mp-quota-chip__label {
+  color: var(--fg-3, var(--fg-2));
 }
 
 .mp-search-btn {

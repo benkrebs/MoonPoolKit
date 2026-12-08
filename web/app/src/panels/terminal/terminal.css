@@ -330,3 +330,63 @@
   right: 8px;
   top: 6px;
 }
+
+/* Snippet picker (dialog next to the terminal input) */
+.mp-snippet-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mp-snippet-picker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mp-snippet-picker__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+}
+
+.mp-snippet-picker__row.is-active {
+  background: rgba(31, 232, 242, 0.08);
+}
+
+.mp-snippet-picker__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px 4px;
+  background: none;
+  border: 0;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mp-snippet-picker__main b,
+.mp-snippet-picker__main small {
+  max-width: 100%;
+}
+
+.mp-snippet-picker__none {
+  padding: 12px 4px;
+}
+
+.mp-snippet-picker__hint {
+  margin-right: auto;
+  font-size: var(--fs-xs);
+}

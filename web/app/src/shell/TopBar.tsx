@@ -16,6 +16,11 @@ function resetsIn(value: number | string | null | undefined, now: number): strin
   return Number.isFinite(ms) && ms > now ? fmtDuration(ms - now) : "";
 }
 
+// Shortest window first (5h, then 7d …), like the iOS app; limits without a window go last.
+function byWindow<T extends { window_ms: number | null }>(limits: T[]): T[] {
+  return [...limits].sort((a, b) => (a.window_ms ?? Infinity) - (b.window_ms ?? Infinity));
+}
+
 function QuotaStrip() {
   const now = useNow(30_000);
   const providers = quota.value?.providers ?? [];
@@ -23,18 +28,19 @@ function QuotaStrip() {
   return (
     <div class="mp-quota-strip">
       {providers.map((p) => {
-        // The tightest window decides what the user can still do.
-        const limits = p.limits.filter((l) => l.used_fraction !== null);
-        const worst = limits.reduce<(typeof limits)[number] | undefined>((a, b) => (!a || (b.used_fraction ?? 0) > (a.used_fraction ?? 0) ? b : a), undefined);
-        if (!worst) return null;
+        const limits = byWindow(p.limits.filter((l) => l.used_fraction !== null));
+        if (limits.length === 0) return null;
         const title = limits.map((l) => `${l.label}: ${fmtPercent(l.used_fraction)}${resetsIn(l.resets_at, now) ? ` · ↻ ${resetsIn(l.resets_at, now)}` : ""}`).join("\n");
         return (
           <button key={p.provider} type="button" class="mp-quota-chip" title={`${p.name}${p.plan ? ` (${p.plan})` : ""}\n${title}`} onClick={() => openPanel(PANEL.stats, { section: "quota" })}>
             <b>{p.name}</b>
-            <Meter value={worst.used_fraction} />
-            <span class="num">
-              {worst.short_label ?? worst.label} {fmtPercent(worst.used_fraction)}
-            </span>
+            {limits.map((l) => (
+              <span key={l.id} class="mp-quota-chip__win">
+                <span class="mp-quota-chip__label">{l.short_label ?? l.label}</span>
+                <Meter value={l.used_fraction} />
+                <span class="num">{fmtPercent(l.used_fraction)}</span>
+              </span>
+            ))}
           </button>
         );
       })}

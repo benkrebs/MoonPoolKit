@@ -1353,3 +1353,45 @@ body.mp-file-resizing * {
   width: 1.4em;
   color: var(--faint);
 }
+
+/* ---- WYSIWYG (Milkdown Crepe) ---- */
+.mp-file-wysiwyg {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+
+.mp-file-wysiwyg.is-loading {
+  opacity: 0.5;
+}
+
+.mp-file-wysiwyg__host {
+  min-height: 100%;
+}
+
+.mp-file-wysiwyg .milkdown {
+  --crepe-color-background: transparent;
+  --crepe-color-on-background: var(--fg);
+  --crepe-color-surface: var(--bg-elev);
+  --crepe-color-surface-low: rgba(3, 24, 72, 0.6);
+  --crepe-color-on-surface: var(--fg);
+  --crepe-color-on-surface-variant: var(--fg-2);
+  --crepe-color-outline: rgba(143, 166, 207, 0.4);
+  --crepe-color-primary: var(--glow);
+  --crepe-color-secondary: rgba(31, 232, 242, 0.18);
+  --crepe-color-on-secondary: var(--fg);
+  --crepe-color-hover: rgba(31, 232, 242, 0.08);
+  --crepe-color-selected: rgba(31, 232, 242, 0.16);
+  --crepe-color-inline-area: rgba(143, 166, 207, 0.12);
+  --crepe-color-inline-code: var(--glow-soft);
+  --crepe-font-title: inherit;
+  --crepe-font-default: inherit;
+  min-height: 100%;
+  font-size: var(--mp-file-fs, 13px);
+}
+
+.mp-file-wysiwyg .milkdown .ProseMirror {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 56px 120px;
+}

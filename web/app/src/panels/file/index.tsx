@@ -33,6 +33,7 @@ import {
   Link,
   Lock,
   Pencil,
+  PenLine,
   RefreshCw,
   RotateCcw,
   Save,
@@ -58,6 +59,7 @@ import { CsvGrid } from "./CsvGrid.tsx";
 import { textStats, toggleTask } from "./markdown.ts";
 import { MarkdownView } from "./MarkdownView.tsx";
 import { MdToolbar } from "./MdToolbar.tsx";
+import { WysiwygEditor } from "./WysiwygEditor.tsx";
 import { editorTopLine, previewTopLine, scrollEditorToLine, scrollPreviewToLine } from "./scrollsync.ts";
 import { CenterSpinner, createRawLink, DownloadButton, HtmlLivePreview, HtmlView, ImageView, InfoCard, MediaView, PdfView } from "./viewers.tsx";
 
@@ -298,7 +300,8 @@ function FilePanel({ ctx }: PanelProps<FileParams>) {
   const canEdit = isText && type.editable && readOnlyReason === null;
   const effectiveKind: FileKind = loaded?.forced ? (type.kind === "code" ? "code" : "text") : type.kind;
   const rendered = isText && type.rendered && !loaded?.forced;
-  const modes: FileMode[] = !isText ? [] : rendered ? ["view", "edit", "split"] : canEdit ? ["view", "edit"] : [];
+  // Markdown additionally gets the WYSIWYG editor when the file is writable.
+  const modes: FileMode[] = !isText ? [] : rendered ? (effectiveKind === "markdown" && canEdit ? ["view", "wysiwyg", "edit", "split"] : ["view", "edit", "split"]) : canEdit ? ["view", "edit"] : [];
   const requested = ctx.params.mode ?? "view";
   const mode: FileMode = modes.includes(requested) ? requested : requested === "split" && modes.includes("edit") ? "edit" : "view";
   const setMode = (m: FileMode): void => ctx.updateParams({ mode: m });
@@ -689,6 +692,7 @@ function FilePanel({ ctx }: PanelProps<FileParams>) {
           />
         );
         if (mode === "view") return preview;
+        if (mode === "wysiwyg") return <WysiwygEditor key={path} value={draft} onChange={setDraft} readOnly={ro} dir={dir} eol={eol === "\r\n" ? "\r\n" : "\n"} onSave={() => void saveRef.current()} />;
         const ed = (
           <div class="mp-file-editcol">
             {canEdit ? <MdToolbar view={view} /> : null}
@@ -726,16 +730,16 @@ function FilePanel({ ctx }: PanelProps<FileParams>) {
     (loaded?.forced ||
       effectiveKind === "code" ||
       effectiveKind === "text" ||
-      (effectiveKind === "markdown" && mode !== "view") ||
+      (effectiveKind === "markdown" && mode !== "view" && mode !== "wysiwyg") ||
       (effectiveKind === "csv" && (mode === "split" || (mode === "edit" && csvRaw))) ||
       ((effectiveKind === "html" || effectiveKind === "svg") && (mode !== "view" || (effectiveKind === "html" && htmlSource))));
   const modeOptions = modes.map((m) => ({
     value: m,
-    title: m === "view" ? tr("Ansicht (⌘⇧↩)", "View (⌘⇧↩)") : m === "edit" ? (canEdit ? tr("Bearbeiten (⌘⇧↩)", "Edit (⌘⇧↩)") : tr("Quelltext", "Source")) : tr("Geteilt (⌘⌥↩)", "Split (⌘⌥↩)"),
+    title: m === "view" ? tr("Ansicht (⌘⇧↩)", "View (⌘⇧↩)") : m === "wysiwyg" ? tr("WYSIWYG – „/“ für Befehle", "WYSIWYG – “/” for commands") : m === "edit" ? (canEdit ? tr("Bearbeiten (⌘⇧↩)", "Edit (⌘⇧↩)") : tr("Quelltext", "Source")) : tr("Geteilt (⌘⌥↩)", "Split (⌘⌥↩)"),
     label: (
       <span class="mp-file-seg">
-        {m === "view" ? <Eye size={13} /> : m === "edit" ? canEdit ? <Pencil size={13} /> : <CodeXml size={13} /> : <Columns2 size={13} />}
-        <span class="mp-file-seg__label">{m === "view" ? tr("Ansicht", "View") : m === "edit" ? (canEdit ? tr("Bearbeiten", "Edit") : tr("Quelltext", "Source")) : tr("Geteilt", "Split")}</span>
+        {m === "view" ? <Eye size={13} /> : m === "wysiwyg" ? <PenLine size={13} /> : m === "edit" ? canEdit ? <Pencil size={13} /> : <CodeXml size={13} /> : <Columns2 size={13} />}
+        <span class="mp-file-seg__label">{m === "view" ? tr("Ansicht", "View") : m === "wysiwyg" ? "WYSIWYG" : m === "edit" ? (canEdit ? tr("Bearbeiten", "Edit") : tr("Quelltext", "Source")) : tr("Geteilt", "Split")}</span>
       </span>
     ),
   }));

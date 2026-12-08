@@ -41,6 +41,7 @@ import { Button, IconButton, Meter, Segmented, Spinner, StatusDot, Toolbar } fro
 import { useStoredState } from "../../ui/hooks.ts";
 import { attempt, confirmDialog, openMenu, toast } from "../../ui/overlay.tsx";
 import { KeyBar } from "./KeyBar.tsx";
+import { pickSnippet } from "./SnippetPicker.tsx";
 import { DEFAULT_FONT, TermController, type FontPrefs } from "./term.ts";
 
 type Params = TerminalParams & { view?: "term" | "text" };
@@ -633,6 +634,16 @@ function Panel({ ctx }: PanelProps<Params>) {
                 {ctrl ? <span class="mp-terminal-live__ctrl">⌃</span> : null}
               </div>
             )}
+            <IconButton
+              icon={ClipboardList}
+              label={tr("Snippet einfügen oder senden", "Insert or send a snippet")}
+              onClick={async () => {
+                const picked = await pickSnippet();
+                if (!picked) return;
+                if (picked.action === "send") await submit(picked.text, true, false);
+                else insert(picked.text);
+              }}
+            />
             <IconButton icon={Paperclip} label={tr("Datei anhängen", "Attach file")} onClick={() => fileRef.current?.click()} />
             {mode === "line" ? (
               <Button variant="primary" size="sm" icon={CornerDownLeft} busy={sending} onClick={() => void submit(composer, true, true)}>

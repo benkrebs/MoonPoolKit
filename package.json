@@ -1,6 +1,6 @@
 {
   "name": "moonpoolkit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "MoonPoolKit – tools, skills, agents, tool catalog and setup scripts for MoonPool",
   "license": "MIT",

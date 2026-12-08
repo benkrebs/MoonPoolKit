@@ -6,9 +6,16 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-08
+
 ### Added
 - MoonPool Web (`web/`): MoonPool in the browser as a Docker Compose service for Coolify – sign-in with user name/password (scrypt hash from the environment, `hash-password`) and a 4-digit code shown as a popup in the MoonPool iOS app, sessions with idle and absolute expiry, rate limits, Origin check; proxies REST, `/raw`, `/web` (PI WEB) and the WebSocket to the gateway with the server-side gateway token. CI tests it and builds the image.
 - MoonPool Web: Tailscale sidecar in the compose stack – only the container joins the tailnet (tag `tag:moonpool-web`, `--shields-up`, policy limited to the Mac's gateway port), the host needs no Tailscale; runs on your own network or e.g. on Hetzner. New required variable `TS_AUTHKEY`.
+- MoonPool Web: AI quotas in the top bar show every window per provider side by side (5h, then 7d …) instead of only the tightest.
+- MoonPool Web: collapse or expand all spaces with one button (expanded shows the tabs).
+- MoonPool Web: snippet button next to the terminal input – search a snippet and insert it or send it right away (Enter / ⌘↩).
+- MoonPool Web: WYSIWYG mode for Markdown files (Milkdown Crepe) with “/” commands, block handle, formatting toolbar, tables, task lists, code blocks and math; front matter, line endings and untouched blocks are preserved, pasted images are saved next to the file.
+- MoonPool Gateway 0.4.0 (`MoonPool-Gateway.zip`): Autark mode (work off backlog issues in time windows within quota caps), second factor for MoonPool Web (`web-login`, code as a popup in the app), `--allow-client`/`MOONPOOL_ALLOW_CLIENTS`, password hash for MoonPool Web.
 
 ## [0.2.0] – 2026-12-04
 
@@ -29,6 +36,7 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 - Scripts `install.sh`, `setup-kit.sh`, `register-agents.sh` (Claude Code, Codex, omp, pi, Gemini CLI, OpenCode, herdr integrations).
 - Optional omp profile; CI for macOS and Linux.
 
-[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.3.0
 [0.2.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.1.0

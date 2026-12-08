@@ -7,9 +7,16 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-08
+
 ### Neu
 - MoonPool Web (`web/`): MoonPool im Browser als Docker-Compose-Dienst für Coolify – Anmeldung mit Benutzername/Passwort (scrypt-Hash aus der Umgebung, `hash-password`) und 4-stelligem Code als Popup in der MoonPool-iOS-App, Sessions mit Leerlauf- und absolutem Ablauf, Rate-Limits, Origin-Prüfung; leitet REST, `/raw`, `/web` (PI WEB) und den WebSocket mit dem serverseitigen Gateway-Token an den Gateway weiter. CI testet und baut das Image.
 - MoonPool Web: Tailscale-Sidecar im Compose-Stack – nur der Container ist im Tailnet (Tag `tag:moonpool-web`, `--shields-up`, Richtlinie nur auf den Gateway-Port des Macs), der Host braucht kein Tailscale; Betrieb im eigenen Netz oder z. B. auf Hetzner. Neue Pflichtvariable `TS_AUTHKEY`.
+- MoonPool Web: KI-Kontingente in der Kopfleiste zeigen pro Anbieter alle Fenster nebeneinander (5h, dann 7d …) statt nur des knappsten.
+- MoonPool Web: Spaces lassen sich per Button alle zu- oder aufklappen (aufgeklappt mit Tabs).
+- MoonPool Web: Snippet-Button neben der Terminal-Eingabe – Snippet suchen und einfügen oder sofort senden (Enter / ⌘↩).
+- MoonPool Web: WYSIWYG-Modus für Markdown-Dateien (Milkdown Crepe) mit „/“-Befehlen, Block-Griff, Formatierungsleiste, Tabellen, Aufgabenlisten, Code-Blöcken und Formeln; Front Matter, Zeilenenden und unveränderte Blöcke bleiben erhalten, eingefügte Bilder landen neben der Datei.
+- MoonPool Gateway 0.4.0 (`MoonPool-Gateway.zip`): Autark-Modus (Backlog-Issues in Zeitfenstern innerhalb der Kontingent-Grenzen abarbeiten), zweiter Faktor für MoonPool Web (`web-login`, Code als Popup in der App), `--allow-client`/`MOONPOOL_ALLOW_CLIENTS`, Passwort-Hash für MoonPool Web.
 
 ## [0.2.0] – 2026-12-04
 
@@ -31,6 +38,7 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 - Optionales omp-Profil (`profiles/omp`).
 - CI für macOS und Linux (Tests, Typecheck, shellcheck, Katalog-Validierung, Docker-Builds).
 
-[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.3.0
 [0.2.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.1.0

@@ -6,6 +6,18 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-10
+
+### Added
+- Shared snippets: MoonPool Web uses the gateway's snippet library – the same snippets as in the iOS app and the Mac app, changes show up everywhere right away; snippets stored only in the browser are taken over on the first connect.
+- MoonPool Web: the mouse wheel scrolls a pane's history ("N lines up" pill, any input jumps to the bottom, ⇧PageUp/⇧PageDown); input also in text mode; snippet button right next to the input modes.
+- MoonPool Web: the terminal fits the panel width – no more sideways scrolling while typing.
+- MoonPool Web, Markdown WYSIWYG: ⇧Enter for line breaks in table cells (stored as `<br>`), "/" menu in cells for bullet, numbered and task lists; ☐/☑ toggle on click.
+- MoonPool Gateway 0.5.0 (`MoonPool-Gateway.zip`): shared snippet library (`/api/snippets`), Snippets tab in the Mac app, immediate screen refresh after scrolling.
+
+### Fixed
+- MoonPool Web: the mouse wheel over the terminal sent ↑/↓ to the agent and recalled old prompts from its history.
+
 ## [0.3.0] – 2026-12-08
 
 ### Added
@@ -36,7 +48,8 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 - Scripts `install.sh`, `setup-kit.sh`, `register-agents.sh` (Claude Code, Codex, omp, pi, Gemini CLI, OpenCode, herdr integrations).
 - Optional omp profile; CI for macOS and Linux.
 
-[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.4.0
 [0.3.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.3.0
 [0.2.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.1.0

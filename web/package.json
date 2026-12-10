@@ -1,6 +1,6 @@
 {
   "name": "moonpool-web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MoonPool Web: browser variant of MoonPool – login with second factor from the iOS app, proxies the MoonPool gateway",
   "private": true,
   "type": "module",

@@ -7,6 +7,18 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-10
+
+### Neu
+- Snippets geteilt: MoonPool Web nutzt die Snippet-Bibliothek des Gateways – dieselben Snippets wie in der iOS-App und im Mac-Programm, Änderungen erscheinen sofort überall; bisher nur im Browser gespeicherte Snippets werden beim ersten Verbinden übernommen.
+- MoonPool Web: Mausrad scrollt den Verlauf eines Panes (Hinweis „N Zeilen zurück“, jede Eingabe springt ans Ende, ⇧PageUp/⇧PageDown); Eingabe auch im Textmodus; Snippet-Button direkt neben den Eingabe-Modi.
+- MoonPool Web: Terminal passt sich der Panel-Breite an – kein seitliches Scrollen mehr beim Tippen.
+- MoonPool Web, Markdown-WYSIWYG: ⇧Enter für Zeilenumbrüche in Tabellenzellen (als `<br>` gespeichert), „/“-Menü in Zellen für Aufzählung, nummerierte Liste, Aufgabenliste; ☐/☑ per Klick abhaken.
+- MoonPool Gateway 0.5.0 (`MoonPool-Gateway.zip`): geteilte Snippet-Bibliothek (`/api/snippets`), Snippets-Reiter im Mac-Programm, sofortige Bildschirm-Aktualisierung nach dem Scrollen.
+
+### Behoben
+- MoonPool Web: Das Mausrad über dem Terminal schickte ↑/↓ an den Agent und rief alte Prompts aus dem Verlauf auf.
+
 ## [0.3.0] – 2026-12-08
 
 ### Neu
@@ -38,7 +50,8 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 - Optionales omp-Profil (`profiles/omp`).
 - CI für macOS und Linux (Tests, Typecheck, shellcheck, Katalog-Validierung, Docker-Builds).
 
-[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/benkrebs/MoonPoolKit/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.4.0
 [0.3.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.3.0
 [0.2.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/benkrebs/MoonPoolKit/releases/tag/v0.1.0

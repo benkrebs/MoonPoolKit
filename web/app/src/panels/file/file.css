@@ -1395,3 +1395,56 @@ body.mp-file-resizing * {
   margin: 0 auto;
   padding: 24px 56px 120px;
 }
+
+/* Table cells (crepe-cells.ts): clickable ☐/☑ and the "/" menu for lists and line breaks inside a cell. */
+.mp-file-wysiwyg .milkdown .mp-cell-task {
+  cursor: pointer;
+  color: var(--glow);
+  border-radius: 3px;
+}
+
+.mp-file-wysiwyg .milkdown .mp-cell-task:hover {
+  background: rgba(31, 232, 242, 0.14);
+}
+
+.mp-file-wysiwyg .milkdown .mp-cell-task.is-done {
+  color: var(--glow-soft);
+}
+
+.mp-cell-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 200px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg-elev);
+  box-shadow: 0 14px 36px rgba(0, 4, 24, 0.6);
+  font-size: 13px;
+  color: var(--fg);
+}
+
+.mp-cell-menu[hidden] {
+  display: none;
+}
+
+.mp-cell-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.mp-cell-menu__item.is-active,
+.mp-cell-menu__item:hover {
+  background: rgba(31, 232, 242, 0.14);
+}
+
+.mp-cell-menu__hint {
+  width: 22px;
+  text-align: center;
+  color: var(--glow);
+  font-family: var(--mono);
+}

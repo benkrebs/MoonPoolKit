@@ -99,8 +99,9 @@ export function WysiwygEditor({ value, onChange, readOnly, dir, eol, onSave }: P
     void (async () => {
       try {
         // Lazy chunk on purpose: Milkdown (ProseMirror, Vue, KaTeX) is large and only needed in this mode.
-        const { Crepe } = await import("./crepe.ts");
+        const { Crepe, createCellFeatures } = await import("./crepe.ts");
         if (disposed || !hostRef.current) return;
+        const cells = createCellFeatures();
         instance = new Crepe({
           root: hostRef.current,
           defaultValue: load(value),
@@ -108,7 +109,13 @@ export function WysiwygEditor({ value, onChange, readOnly, dir, eol, onSave }: P
           features: { [Crepe.Feature.TopBar]: false, [Crepe.Feature.AI]: false },
           featureConfigs: {
             [Crepe.Feature.Placeholder]: { text: tr("Schreiben oder „/“ für Befehle …", "Type, or “/” for commands …"), mode: "block" },
-            [Crepe.Feature.BlockEdit]: blockEditLabels(),
+            [Crepe.Feature.BlockEdit]: {
+              ...blockEditLabels(),
+              // Its items insert block nodes; inside table cells our own "/" menu (crepe-cells.ts) takes over.
+              buildMenu: (builder) => {
+                if (cells.inCell()) builder.clear();
+              },
+            },
             [Crepe.Feature.ImageBlock]: {
               proxyDomURL: (url: string) => {
                 const local = resolveLocalHref(props.current.dir, url);
@@ -127,6 +134,7 @@ export function WysiwygEditor({ value, onChange, readOnly, dir, eol, onSave }: P
             },
           },
         });
+        instance.editor.use(cells.plugins);
         instance.on((api) => {
           api.markdownUpdated((_ctx, markdown) => {
             if (!applying.current) emit(markdown);

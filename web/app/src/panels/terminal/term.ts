@@ -32,6 +32,8 @@ export class TermController {
   private disposed = false;
   /** Called after every applied frame (text view refresh, focus hints). */
   onFrameApplied: (() => void) | null = null;
+  /** Keydown before xterm sees it; return true when handled (e.g. ⇧PageUp scrolls herdr's scrollback). */
+  onKey: ((e: KeyboardEvent) => boolean) | null = null;
 
   constructor(wrap: HTMLElement, host: HTMLElement, onData: (data: string) => void, onFocus: (focused: boolean) => void) {
     this.wrap = wrap;
@@ -57,7 +59,14 @@ export class TermController {
     });
     this.term.open(host);
     // Browser/app shortcuts (⌘K, ⌘W, ⌘C, ⌘V → paste event) stay with the browser.
-    this.term.attachCustomKeyEventHandler((e) => !e.metaKey);
+    this.term.attachCustomKeyEventHandler((e) => {
+      if (e.metaKey) return false;
+      if (e.type === "keydown" && this.onKey?.(e)) {
+        e.preventDefault();
+        return false;
+      }
+      return true;
+    });
     this.term.onData(onData);
     this.term.textarea?.addEventListener("focus", () => onFocus(true));
     this.term.textarea?.addEventListener("blur", () => onFocus(false));
@@ -77,6 +86,13 @@ export class TermController {
 
   get fontSize(): number {
     return this.term.options.fontSize ?? DEFAULT_FONT.size;
+  }
+
+  /** Rendered height of one terminal row in CSS pixels. */
+  get cellHeight(): number {
+    const screenEl = this.term.element?.querySelector<HTMLElement>(".xterm-screen");
+    const h = screenEl?.offsetHeight ?? 0;
+    return h > 0 && this.screen.rows > 0 ? h / this.screen.rows : this.fontSize * 1.2;
   }
 
   get size(): { cols: number; rows: number } {

@@ -1,10 +1,12 @@
 // Live terminal of one pane (iOS PaneView, R5): xterm.js mirror of herdr's screen frames, live/line input, special
-// keys, uploads by drag & drop / paste, text mode, copy, split and close.
+// keys, uploads by drag & drop / paste, text mode, copy, split and close. The mouse wheel scrolls herdr's scrollback
+// of the pane (`pane.scroll`); any input jumps back to the bottom.
 
 import "@xterm/xterm/css/xterm.css";
 import "./terminal.css";
 import {
   ALargeSmall,
+  ArrowDownToLine,
   ClipboardList,
   Copy,
   CornerDownLeft,
@@ -33,7 +35,19 @@ import { agentIcon, statusLabel, totalsText, totalsTitle } from "../../lib/space
 import { agentStatus, isBusy, sumTotals, tildePath } from "../../lib/spaces-model.ts";
 import { touchRecent } from "../../lib/spaces-recent.ts";
 import { registerPaneInput } from "../../lib/terminal-bridge.ts";
-import { appendToComposer, applyCtrl, cleanText, mapTerminalData, pasteSafe, pastedFileName, shellQuote, type TerminalInput } from "../../lib/terminal-input.ts";
+import {
+  appendToComposer,
+  applyCtrl,
+  cleanText,
+  keyEventToInput,
+  mapTerminalData,
+  pasteSafe,
+  pastedFileName,
+  scrollTarget,
+  shellQuote,
+  wheelLines,
+  type TerminalInput,
+} from "../../lib/terminal-input.ts";
 import { openFolder, openGit, openPane, openPanel, PANEL, selectPane, type TerminalParams } from "../../shell/actions.ts";
 import { definePanel, type PanelProps } from "../../shell/panels.ts";
 import { activeDir, activePane, connection, features, findPane, home, paneDir, paneTitle, snapshots } from "../../state/store.ts";
@@ -56,6 +70,12 @@ interface UploadJob {
 }
 
 const TEXT_REFRESH_MS = 900;
+
+interface PaneScroll {
+  offset_from_bottom: number;
+  max_offset_from_bottom: number;
+}
+type PaneInfoResult = { pane?: { scroll?: PaneScroll } } | null;
 const HISTORY_MAX = 100;
 
 async function copyToClipboard(text: string, success: string): Promise<void> {
@@ -134,9 +154,108 @@ function Panel({ ctx }: PanelProps<Params>) {
   const latest = useRef({ mode, ctrl, dir, view, history });
   latest.current = { mode, ctrl, dir, view, history };
 
+  // ---- scrollback (herdr pane.scroll) -----------------------------------------------------------
+  // offset = lines above the bottom as herdr reports it, target = where the wheel wants to be; one call in flight.
+  const scroll = useRef({ offset: 0, max: Number.POSITIVE_INFINITY, target: 0, inflight: false, carry: 0 });
+  const [scrollOffset, setScrollOffset] = useState(0);
+
+  const applyScrollInfo = (info: PaneScroll | undefined, fallback: number): void => {
+    const s = scroll.current;
+    s.offset = info?.offset_from_bottom ?? fallback;
+    if (info) s.max = info.max_offset_from_bottom;
+    s.target = Math.min(s.target, s.max);
+    setScrollOffset(s.offset);
+  };
+
+  const pushScroll = (): void => {
+    const s = scroll.current;
+    if (s.inflight || s.target === s.offset) return;
+    s.inflight = true;
+    const want = s.target;
+    herdrCall<PaneInfoResult>(session, "pane.scroll", { pane_id: paneId, offset_from_bottom: want })
+      .then((res) => applyScrollInfo(res?.pane?.scroll, want))
+      .catch((e: unknown) => {
+        s.target = s.offset;
+        reportInputError(e);
+      })
+      .finally(() => {
+        s.inflight = false;
+        if (s.target !== s.offset) pushScroll();
+      });
+  };
+
+  const scrollLines = (lines: number): void => {
+    const s = scroll.current;
+    const next = scrollTarget(s.target, lines, s.max);
+    if (next === s.target) return;
+    s.target = next;
+    pushScroll();
+  };
+
+  const scrollToBottom = (): void => {
+    const s = scroll.current;
+    if (s.target === 0 && s.offset === 0) return;
+    s.target = 0;
+    s.carry = 0;
+    pushScroll();
+  };
+
+  /** Every input goes to the live screen: leave the scrollback first (herdr itself stays scrolled on input). */
   const fire = (input: TerminalInput): void => {
+    scrollToBottom();
     sendInput(session, paneId, input).catch(reportInputError);
   };
+
+  const scrollRefs = useRef({ lines: scrollLines, toBottom: scrollToBottom });
+  scrollRefs.current = { lines: scrollLines, toBottom: scrollToBottom };
+
+  // Current offset when the pane opens (it may have been scrolled in herdr or another viewer); back to the bottom
+  // when the panel goes away, so herdr is not left scrolled up by the browser.
+  useEffect(() => {
+    const s = scroll.current;
+    s.offset = s.target = s.carry = 0;
+    s.max = Number.POSITIVE_INFINITY;
+    setScrollOffset(0);
+    herdrCall<PaneInfoResult>(session, "pane.get", { pane_id: paneId })
+      .then((res) => {
+        const info = res?.pane?.scroll;
+        if (!info) return;
+        s.target = info.offset_from_bottom;
+        applyScrollInfo(info, 0);
+      })
+      .catch(() => {});
+    return () => {
+      if (s.offset > 0 || s.target > 0) herdrCall(session, "pane.scroll", { pane_id: paneId, offset_from_bottom: 0 }).catch(() => {});
+    };
+  }, [session, paneId]);
+
+  // Wheel over the terminal. xterm must never see it: without scrollback it turns the wheel into ↑/↓ keys, which
+  // land in the agent's prompt history. An overflowing view (small minimum font) scrolls first, then herdr's
+  // scrollback; horizontal scrolling stays native.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || view !== "term") return;
+    const onWheel = (e: WheelEvent): void => {
+      e.stopPropagation();
+      if (e.ctrlKey) return;
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      const s = scroll.current;
+      const px = e.deltaMode === 1 ? e.deltaY * (termRef.current?.cellHeight ?? 14) : e.deltaY;
+      const room = wrap.scrollHeight - wrap.clientHeight - wrap.scrollTop;
+      if ((e.deltaY < 0 && wrap.scrollTop > 0) || (e.deltaY > 0 && s.target === 0 && room > 0)) {
+        wrap.scrollTop += px;
+        return;
+      }
+      if (e.deltaY > 0 && s.target === 0) return;
+      const c = termRef.current;
+      const { lines, carry } = wheelLines(e.deltaY, e.deltaMode, c?.cellHeight ?? 14, c?.size.rows ?? 24, s.carry);
+      s.carry = carry;
+      if (lines !== 0) scrollRefs.current.lines(lines);
+    };
+    wrap.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    return () => wrap.removeEventListener("wheel", onWheel, { capture: true });
+  }, [view, key]);
 
   // ---- xterm ----------------------------------------------------------------------------------
   useEffect(() => {
@@ -152,11 +271,22 @@ function Panel({ ctx }: PanelProps<Params>) {
         const input = mapTerminalData(data, s.ctrl);
         if (!input) return;
         if (s.ctrl) setCtrl(false);
+        scrollRefs.current.toBottom();
         sendInput(session, paneId, input).catch(reportInputError);
       },
       setFocused,
     );
     c.onFrameApplied = () => setFontSize(c.fontSize);
+    // ⇧PageUp / ⇧PageDown / ⇧End page through the scrollback like in a desktop terminal.
+    c.onKey = (e) => {
+      if (!e.shiftKey || e.ctrlKey || e.altKey) return false;
+      const page = Math.max(1, c.size.rows - 2);
+      if (e.key === "PageUp") scrollRefs.current.lines(-page);
+      else if (e.key === "PageDown") scrollRefs.current.lines(page);
+      else if (e.key === "End") scrollRefs.current.toBottom();
+      else return false;
+      return true;
+    };
     termRef.current = c;
     setHasFrame(false);
     return () => {
@@ -222,8 +352,27 @@ function Panel({ ctx }: PanelProps<Params>) {
   }, [ctx.active, key, dir, gone]);
 
   const focusInput = (): void => {
-    if (latest.current.mode === "live") termRef.current?.focus();
-    else composerRef.current?.focus();
+    if (latest.current.mode === "line") composerRef.current?.focus();
+    else if (latest.current.view === "text") textRef.current?.focus();
+    else termRef.current?.focus();
+  };
+
+  /** Live input while the text view is shown (xterm is hidden there and cannot take the focus). */
+  const onTextKey = (e: KeyboardEvent): void => {
+    if (latest.current.mode !== "live") return;
+    const input = keyEventToInput(e, latest.current.ctrl);
+    if (!input) return;
+    e.preventDefault();
+    if (latest.current.ctrl) setCtrl(false);
+    fire(input);
+  };
+
+  const onTextPaste = (e: ClipboardEvent): void => {
+    if (latest.current.mode !== "live" || (e.clipboardData?.files.length ?? 0) > 0) return;
+    const pasted = e.clipboardData?.getData("text/plain") ?? "";
+    if (!pasted) return;
+    e.preventDefault();
+    fire({ text: pasteSafe(pasted.replace(/\r\n/g, "\r").replace(/\n/g, "\r")) });
   };
 
   useEffect(() => {
@@ -245,6 +394,7 @@ function Panel({ ctx }: PanelProps<Params>) {
 
   const submit = async (value: string, appendEnter: boolean, fromComposer: boolean): Promise<void> => {
     setSending(true);
+    scrollToBottom();
     try {
       const current = findPane(ref)?.pane;
       const st = current ? agentStatus(current) : null;
@@ -548,7 +698,15 @@ function Panel({ ctx }: PanelProps<Params>) {
           <div ref={hostRef} class="mp-terminal-host" />
         </div>
         {view === "text" ? (
-          <pre ref={textRef} class="mp-terminal-text" tabIndex={0}>
+          <pre
+            ref={textRef}
+            class={`mp-terminal-text ${mode === "live" && focused ? "is-focused" : ""}`}
+            tabIndex={0}
+            onKeyDown={onTextKey}
+            onPaste={onTextPaste}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+          >
             {text ?? tr("Lade Text …", "Loading text …")}
           </pre>
         ) : null}
@@ -557,6 +715,12 @@ function Panel({ ctx }: PanelProps<Params>) {
             <Spinner size={18} />
             <span>{ctx.visible ? (connected ? tr("Warte auf Bildschirm …", "Waiting for screen …") : tr("Verbinde …", "Connecting …")) : ""}</span>
           </div>
+        ) : null}
+        {scrollOffset > 0 && view === "term" && !gone ? (
+          <button type="button" class="mp-terminal-scrolled" title={tr("Zurück zum Ende (⇧End)", "Back to the bottom (⇧End)")} onClick={() => scrollToBottom()}>
+            <span class="num">{tr(`${scrollOffset} Zeilen zurück`, `${scrollOffset} lines up`)}</span>
+            <ArrowDownToLine size={13} />
+          </button>
         ) : null}
         {dragging ? (
           <div class="mp-terminal-drop">
@@ -605,8 +769,18 @@ function Panel({ ctx }: PanelProps<Params>) {
                 { value: "line", label: <TextCursorInput size={13} />, title: tr("Zeilen-Eingabe: Text erst mit Enter senden", "Line input: send text with Enter") },
               ]}
             />
+            <IconButton
+              icon={ClipboardList}
+              label={tr("Snippet einfügen oder senden", "Insert or send a snippet")}
+              onClick={async () => {
+                const picked = await pickSnippet();
+                if (!picked) return;
+                if (picked.action === "send") await submit(picked.text, true, false);
+                else insert(picked.text);
+              }}
+            />
             {mode === "live" ? (
-              <button type="button" class={`mp-terminal-live ${focused ? "is-focused" : ""}`} onClick={() => termRef.current?.focus()}>
+              <button type="button" class={`mp-terminal-live ${focused ? "is-focused" : ""}`} onClick={focusInput}>
                 <span class="mp-terminal-live__badge">LIVE</span>
                 <span class="truncate">
                   {focused ? tr("Tasten gehen direkt ans Terminal", "Keys go straight to the terminal") : tr("Klicken, um ins Terminal zu tippen", "Click to type into the terminal")}
@@ -634,16 +808,6 @@ function Panel({ ctx }: PanelProps<Params>) {
                 {ctrl ? <span class="mp-terminal-live__ctrl">⌃</span> : null}
               </div>
             )}
-            <IconButton
-              icon={ClipboardList}
-              label={tr("Snippet einfügen oder senden", "Insert or send a snippet")}
-              onClick={async () => {
-                const picked = await pickSnippet();
-                if (!picked) return;
-                if (picked.action === "send") await submit(picked.text, true, false);
-                else insert(picked.text);
-              }}
-            />
             <IconButton icon={Paperclip} label={tr("Datei anhängen", "Attach file")} onClick={() => fileRef.current?.click()} />
             {mode === "line" ? (
               <Button variant="primary" size="sm" icon={CornerDownLeft} busy={sending} onClick={() => void submit(composer, true, true)}>

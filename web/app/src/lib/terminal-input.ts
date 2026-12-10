@@ -117,3 +117,73 @@ export function pastedFileName(type: string, original: string | undefined, now =
   const pad = (n: number): string => String(n).padStart(2, "0");
   return `paste-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.${ext}`;
 }
+
+/** The parts of a KeyboardEvent the key mapping needs (testable without a DOM). */
+export interface KeyLike {
+  key: string;
+  ctrlKey: boolean;
+  altKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  isComposing?: boolean;
+}
+
+const KEY_NAMES: Record<string, string> = {
+  Enter: "enter",
+  Backspace: "backspace",
+  Escape: "esc",
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+};
+
+/** Keys herdr has no names for: raw xterm sequences (as the iOS hardware keyboard sends them). */
+const KEY_SEQUENCES: Record<string, string> = {
+  Home: "\x1b[H",
+  End: "\x1b[F",
+  PageUp: "\x1b[5~",
+  PageDown: "\x1b[6~",
+  Delete: "\x1b[3~",
+};
+
+/**
+ * A key press outside xterm (text view, live-input box) as terminal input. ⌘-combinations stay with the browser
+ * (copy, shortcuts); `ctrl` is the sticky ⌃ of the key bar.
+ */
+export function keyEventToInput(e: KeyLike, ctrl = false): TerminalInput | null {
+  if (e.metaKey || e.isComposing || e.key === "Dead" || e.key === "Unidentified") return null;
+  const withCtrl = e.ctrlKey || ctrl;
+  if (e.key === "Tab") return { keys: [e.shiftKey ? "shift+tab" : "tab"] };
+  const named = KEY_NAMES[e.key];
+  if (named) {
+    if (named in ARROW_KEYS && withCtrl) return { keys: [`ctrl+${named}`] };
+    if ((named === "left" || named === "right") && e.altKey) return { keys: [`alt+${named}`] };
+    return { keys: [named] };
+  }
+  const sequence = KEY_SEQUENCES[e.key];
+  if (sequence) return { text: sequence };
+  if ([...e.key].length !== 1) return null;
+  if (withCtrl) {
+    const key = controlKey(e.key);
+    if (key) return { keys: [key] };
+    if (e.ctrlKey) return null;
+  }
+  return { text: e.key };
+}
+
+/**
+ * Wheel delta → whole terminal lines (positive = towards the bottom). Fractions of a line are carried over in
+ * `carry` so slow trackpad scrolling still moves.
+ */
+export function wheelLines(deltaY: number, deltaMode: number, cellHeight: number, rows: number, carry = 0): { lines: number; carry: number } {
+  const exact = deltaMode === 1 ? deltaY : deltaMode === 2 ? deltaY * Math.max(1, rows - 1) : deltaY / Math.max(4, cellHeight);
+  const total = carry + exact;
+  const lines = Math.trunc(total);
+  return { lines, carry: total - lines };
+}
+
+/** New scroll offset (lines above the bottom) after scrolling `lines` towards the bottom, clamped to [0, max]. */
+export function scrollTarget(offset: number, lines: number, max: number): number {
+  return Math.max(0, Math.min(max, offset - lines));
+}

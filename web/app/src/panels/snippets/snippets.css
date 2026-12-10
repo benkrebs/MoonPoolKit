@@ -124,3 +124,21 @@
   margin-right: auto;
   font-size: var(--fs-xs);
 }
+
+.mp-snippets-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.mp-snippets-sync.is-synced,
+.mp-snippets-sync.is-syncing {
+  color: var(--glow-soft);
+}
+
+.mp-snippets-sync.is-error {
+  color: #ff9f6b;
+}

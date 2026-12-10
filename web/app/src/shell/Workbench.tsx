@@ -7,6 +7,7 @@ import { socket } from "../api/socket.ts";
 import type { GatewayStatus, QuotaReport } from "../api/types.ts";
 import { tr } from "../i18n.ts";
 import "../panels/index.ts";
+import { startSnippetSync } from "../state/snippets.ts";
 import { features, gatewayStatus, notices, quota, type Notices } from "../state/store.ts";
 import { Kbd } from "../ui/controls.tsx";
 import { useInterval } from "../ui/hooks.ts";
@@ -52,6 +53,7 @@ export function Workbench({ user, onLogout }: { user: string; onLogout: () => vo
 
   useEffect(() => {
     socket.start();
+    startSnippetSync();
     setDefaultLayout(buildDefaultLayout);
     setWatermark(() => <Watermark />);
     setLogoutHandler(onLogout);

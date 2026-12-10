@@ -1,34 +1,16 @@
 // Snippet picker next to the terminal input: search the browser's snippet library and insert a snippet into the input
-// or send it straight away. Same storage as the snippets panel (`moonpool.web.snippets`).
+// or send it straight away. Same library as the snippets panel (state/snippets.ts, synced through the gateway).
 
 import { ClipboardList, CornerDownLeft, Search, Settings2, TextCursorInput } from "lucide-preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { tr } from "../../i18n.ts";
-import { displayTitle, filterSnippets, markUsed, sanitizeSnippets, sortSnippets, type Snippet } from "../../lib/snippets-model.ts";
+import { displayTitle, filterSnippets, sortSnippets, type Snippet } from "../../lib/snippets-model.ts";
+import { recordSnippetUse, snippets as library } from "../../state/snippets.ts";
 import { openPanel, PANEL } from "../../shell/actions.ts";
 import { Button, EmptyState, IconButton, Input } from "../../ui/controls.tsx";
 import { DialogFrame, openDialog } from "../../ui/overlay.tsx";
 
-const STORAGE_KEY = "moonpool.web.snippets";
-
 export type SnippetAction = "insert" | "send";
-
-function loadSnippets(): Snippet[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw === null ? [] : sanitizeSnippets(JSON.parse(raw));
-  } catch {
-    return [];
-  }
-}
-
-function recordUse(id: string): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(markUsed(loadSnippets(), id)));
-  } catch {
-    // storage full / disabled
-  }
-}
 
 interface Choice {
   snippet: Snippet;
@@ -36,7 +18,7 @@ interface Choice {
 }
 
 function Picker({ close }: { close: (c: Choice | "manage" | undefined) => void }) {
-  const snippets = useMemo(() => sortSnippets(loadSnippets()), []);
+  const snippets = useMemo(() => sortSnippets(library.value), []);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const shown = useMemo(() => filterSnippets(snippets, query), [snippets, query]);
@@ -116,6 +98,6 @@ export async function pickSnippet(): Promise<{ text: string; action: SnippetActi
     return undefined;
   }
   if (!result) return undefined;
-  recordUse(result.snippet.id);
+  recordSnippetUse(result.snippet.id);
   return { text: result.snippet.content, action: result.action };
 }

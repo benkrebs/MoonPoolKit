@@ -1,19 +1,21 @@
-// Snippet library (iOS R5.5): texts stored per browser, inserted into or sent to the active pane.
+// Snippet library (iOS R5.5): texts inserted into or sent to the active pane. Synced through the gateway with the iOS
+// app and the Mac app when the gateway supports it (state/snippets.ts), otherwise stored in this browser.
 
 import "./snippets.css";
-import { ClipboardList, ClipboardPaste, Copy, CornerDownLeft, Ellipsis, Pencil, Pin, PinOff, Plus, Search, TextCursorInput, Trash2 } from "lucide-preact";
+import { ClipboardList, ClipboardPaste, Cloud, CloudOff, Copy, CornerDownLeft, Ellipsis, Pencil, Pin, PinOff, Plus, Search, TextCursorInput, Trash2 } from "lucide-preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { sendInput, sendPrompt } from "../../api/socket.ts";
 import type { PaneRef } from "../../api/types.ts";
 import { tr, fmtRelative } from "../../i18n.ts";
-import { displayTitle, filterSnippets, markUsed, newSnippet, sanitizeSnippets, sortSnippets, type Snippet } from "../../lib/snippets-model.ts";
+import { displayTitle, filterSnippets, sortSnippets, type Snippet } from "../../lib/snippets-model.ts";
+import { addSnippet, recordSnippetUse, removeSnippet, snippets as library, snippetSync, updateSnippet } from "../../state/snippets.ts";
 import { agentStatus, paneFolder, baseName } from "../../lib/spaces-model.ts";
 import { paneInputHandler } from "../../lib/terminal-bridge.ts";
 import { pasteSafe } from "../../lib/terminal-input.ts";
 import { definePanel, type PanelProps } from "../../shell/panels.ts";
 import { activePane, findPane, paneKey, paneTitle } from "../../state/store.ts";
 import { Button, Checkbox, EmptyState, IconButton, Input, PanelFrame, StatusDot, TextArea, Toolbar } from "../../ui/controls.tsx";
-import { useNow, useStoredState } from "../../ui/hooks.ts";
+import { useNow } from "../../ui/hooks.ts";
 import { DialogFrame, confirmDialog, openDialog, openMenu, toast } from "../../ui/overlay.tsx";
 
 type Params = Record<string, never>;
@@ -103,12 +105,29 @@ async function deliver(ref: PaneRef, text: string, mode: "insert" | "send"): Pro
   else await sendInput(ref.session, ref.paneId, { text: `${pasteSafe(text)}\r` });
 }
 
+/** Where the library lives: gateway (shared with app and Mac) or only this browser. */
+function SyncBadge() {
+  const state = snippetSync.value;
+  const shared = state === "synced" || state === "syncing";
+  const label =
+    state === "error"
+      ? tr("Abgleich fehlgeschlagen – lokal gespeichert", "Sync failed – saved locally")
+      : shared
+        ? tr("Mit App und Mac geteilt", "Shared with app and Mac")
+        : tr("Nur in diesem Browser", "Only in this browser");
+  const title = shared
+    ? tr("Die Snippets liegen auf dem Gateway und sind in der iOS-App, im Mac-Programm und in MoonPool Web gleich.", "The snippets live on the gateway and are the same in the iOS app, the Mac app and MoonPool Web.")
+    : tr("Der Gateway unterstützt das Teilen von Snippets noch nicht (Gateway aktualisieren) oder ist nicht verbunden.", "The gateway does not support shared snippets yet (update it) or is not connected.");
+  return (
+    <span class={`mp-snippets-sync is-${state}`} title={title}>
+      {shared ? <Cloud size={12} /> : <CloudOff size={12} />}
+      {label}
+    </span>
+  );
+}
+
 function Panel(_props: PanelProps<Params>) {
-  const [stored, setStored] = useStoredState<unknown>("snippets", []);
-  const snippets = useMemo(() => sanitizeSnippets(stored), [stored]);
-  const latest = useRef(snippets);
-  latest.current = snippets;
-  const save = (next: Snippet[]): void => setStored(next);
+  const snippets = library.value;
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -121,8 +140,7 @@ function Panel(_props: PanelProps<Params>) {
   const create = async (content = ""): Promise<void> => {
     const draft = await editSnippet({ title: "", content, pinned: false }, true);
     if (!draft) return;
-    const s = { ...newSnippet(draft.content, draft.title.trim()), pinned: draft.pinned };
-    save([...latest.current, s]);
+    const s = addSnippet(draft.content, draft.title.trim(), draft.pinned);
     setSelected(s.id);
   };
 
@@ -144,10 +162,10 @@ function Panel(_props: PanelProps<Params>) {
   const edit = async (s: Snippet): Promise<void> => {
     const draft = await editSnippet({ title: s.title, content: s.content, pinned: s.pinned }, false);
     if (!draft) return;
-    save(latest.current.map((x) => (x.id === s.id ? { ...x, title: draft.title.trim(), content: draft.content, pinned: draft.pinned } : x)));
+    updateSnippet(s.id, { title: draft.title.trim(), content: draft.content, pinned: draft.pinned });
   };
 
-  const togglePin = (s: Snippet): void => save(latest.current.map((x) => (x.id === s.id ? { ...x, pinned: !x.pinned } : x)));
+  const togglePin = (s: Snippet): void => updateSnippet(s.id, { pinned: !s.pinned });
 
   const remove = async (s: Snippet): Promise<void> => {
     const ok = await confirmDialog({
@@ -156,7 +174,7 @@ function Panel(_props: PanelProps<Params>) {
       confirm: tr("Löschen", "Delete"),
       danger: true,
     });
-    if (ok) save(latest.current.filter((x) => x.id !== s.id));
+    if (ok) removeSnippet(s.id);
   };
 
   const use = async (s: Snippet, mode: "insert" | "send"): Promise<void> => {
@@ -167,7 +185,7 @@ function Panel(_props: PanelProps<Params>) {
     }
     try {
       await deliver(ref, s.content, mode);
-      save(markUsed(latest.current, s.id));
+      recordSnippetUse(s.id);
     } catch (e) {
       toast(e, "error");
     }
@@ -238,6 +256,8 @@ function Panel(_props: PanelProps<Params>) {
       ) : (
         <span class="faint">{tr("Kein aktives Pane – Einfügen/Senden deaktiviert", "No active pane – insert/send disabled")}</span>
       )}
+      <span class="mp-spacer" />
+      <SyncBadge />
     </div>
   );
 

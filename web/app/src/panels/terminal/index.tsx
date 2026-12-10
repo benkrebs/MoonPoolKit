@@ -591,7 +591,7 @@ function Panel({ ctx }: PanelProps<Params>) {
       { label: tr("Größer", "Larger"), icon: ZoomIn, hint: `${current} px`, separator: true, onSelect: () => setFont({ ...font, fit: false, size: Math.min(28, Math.round(current) + 1) }) },
       { label: tr("Kleiner", "Smaller"), icon: ZoomOut, onSelect: () => setFont({ ...font, fit: false, size: Math.max(6, Math.round(current) - 1) }) },
       ...[7, 8, 9, 10, 11, 12].map((min, i) => ({
-        label: tr(`Mindestgröße ${min} px`, `Minimum size ${min} px`),
+        label: tr(`Mindestgröße ${min} px (Höhe)`, `Minimum size ${min} px (height)`),
         checked: font.min === min,
         separator: i === 0,
         onSelect: () => setFont({ ...font, fit: true, min }),
@@ -694,7 +694,13 @@ function Panel({ ctx }: PanelProps<Params>) {
     >
       {toolbar}
       <div class="mp-terminal-body">
-        <div ref={wrapRef} class={`mp-terminal-wrap ${view === "text" ? "is-hidden" : ""} ${mode === "live" && focused ? "is-focused" : ""}`} onMouseDown={() => mode === "live" && termRef.current?.focus()}>
+        <div ref={wrapRef} class={`mp-terminal-wrap ${view === "text" ? "is-hidden" : ""} ${mode === "live" && focused ? "is-focused" : ""}`} onMouseDown={(e) => {
+            if (mode !== "live") return;
+            // A click next to the (smaller) screen would move the focus to the page right after.
+            if (!(e.target as Element).closest(".xterm")) e.preventDefault();
+            termRef.current?.focus();
+          }}
+        >
           <div ref={hostRef} class="mp-terminal-host" />
         </div>
         {view === "text" ? (

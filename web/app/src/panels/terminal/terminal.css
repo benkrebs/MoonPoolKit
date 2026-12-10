@@ -102,6 +102,11 @@
   transition: box-shadow 0.15s var(--ease);
 }
 
+/* Fit mode: the used part of the screen fits the width; empty columns on the right are cut off, never scrolled to. */
+.mp-terminal-wrap.is-fit {
+  overflow-x: hidden;
+}
+
 .mp-terminal-wrap.is-focused {
   box-shadow: inset 0 0 0 1px rgba(31, 232, 242, 0.35);
 }

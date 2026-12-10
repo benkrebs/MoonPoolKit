@@ -16,6 +16,10 @@ export interface FontPrefs {
 
 export const DEFAULT_FONT: FontPrefs = { fit: true, size: 13, min: 9 };
 const MAX_FIT_SIZE = 22;
+/** Absolute floor while fitting the width: below the chosen minimum, but the whole line stays visible. */
+const MIN_WIDTH_FIT_SIZE = 4;
+/** Narrowest width the fit assumes, so a short screen does not blow the font up. */
+const FIT_MIN_COLS = 80;
 
 function cssVar(name: string, fallback: string): string {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -27,6 +31,8 @@ export class TermController {
   private readonly wrap: HTMLElement;
   private readonly observer: ResizeObserver;
   private screen = { cols: 0, rows: 0, lineCount: 0 };
+  /** Columns actually in use (rightmost text, at least FIT_MIN_COLS): the width fit scales to these, not to the pane. */
+  private usedCols = 0;
   private font: FontPrefs = DEFAULT_FONT;
   private fitFrame = 0;
   private disposed = false;
@@ -73,6 +79,11 @@ export class TermController {
     this.term.write("\x1b[?7l\x1b[?25l");
     this.observer = new ResizeObserver(() => this.scheduleFit());
     this.observer.observe(wrap);
+    // Typing moves xterm's hidden textarea with the caret; the browser then scrolls the view sideways to keep it
+    // visible (space, long lines). While fitting, the screen is as wide as the view, so stay at the left edge.
+    wrap.addEventListener("scroll", () => {
+      if (this.font.fit && wrap.scrollLeft !== 0) wrap.scrollLeft = 0;
+    });
   }
 
   setInputEnabled(enabled: boolean): void {
@@ -81,7 +92,20 @@ export class TermController {
 
   setFont(prefs: FontPrefs): void {
     this.font = prefs;
+    this.wrap.classList.toggle("is-fit", prefs.fit);
     this.scheduleFit();
+  }
+
+  /**
+   * Rightmost used column of the screen, rounded up to tens (a new long line widens the fit, a few characters do not
+   * make the font jump). herdr panes are as wide as the Mac's terminal window, usually with empty space on the right.
+   */
+  private measureUsedCols(): number {
+    const buffer = this.term.buffer.active;
+    let used = buffer.cursorX + 1;
+    const count = Math.min(buffer.length, this.screen.lineCount || buffer.length);
+    for (let i = 0; i < count; i++) used = Math.max(used, buffer.getLine(i)?.translateToString(true).length ?? 0);
+    return Math.min(this.screen.cols, Math.max(FIT_MIN_COLS, Math.ceil(used / 10) * 10));
   }
 
   get fontSize(): number {
@@ -119,6 +143,11 @@ export class TermController {
     const atBottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 40;
     this.term.write(`${out}\x1b[0m`, () => {
       if (frame.full || atBottom) wrap.scrollTop = wrap.scrollHeight;
+      const used = this.measureUsedCols();
+      if (used !== this.usedCols) {
+        this.usedCols = used;
+        if (this.font.fit) this.scheduleFit();
+      }
       this.onFrameApplied?.();
     });
   }
@@ -150,8 +179,11 @@ export class TermController {
     // Rendered size scales linearly with the font size; fall back to typical monospace metrics before first render.
     const cellW = w > 0 ? w / cols / current : 0.602;
     const cellH = h > 0 ? h / rows / current : 1.2;
-    const ideal = Math.min(availW / (cols * cellW), availH / (rows * cellH));
-    const size = Math.max(this.font.min, Math.min(MAX_FIT_SIZE, Math.floor(ideal * 2) / 2));
+    // The width always fits (no horizontal scrolling – the caret would run out of view while typing); the height
+    // shrinks the font down to the chosen minimum, below that the view scrolls vertically.
+    const byWidth = Math.floor((availW / ((this.usedCols || cols) * cellW)) * 2) / 2;
+    const byHeight = Math.floor((availH / (rows * cellH)) * 2) / 2;
+    const size = Math.max(MIN_WIDTH_FIT_SIZE, Math.min(MAX_FIT_SIZE, byWidth, Math.max(byHeight, this.font.min)));
     if (size !== current) {
       this.setFontSize(size);
       if (passes > 1) requestAnimationFrame(() => this.fit(passes - 1));

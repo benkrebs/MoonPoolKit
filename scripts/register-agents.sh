@@ -5,7 +5,8 @@
 #                              [--remote-mcp notion] [--dry-run]
 #
 # Without --agents: "agents" from ~/.config/moonpool/setup.json, otherwise every installed agent.
-# Idempotent; entries with the same name are replaced. --uninstall removes only what points into this kit
+# Idempotent; entries with the same name are replaced (not those in ~/.config/moonpool/external-entries).
+# --uninstall removes only what points into this kit
 # (remote MCP servers only when named with --remote-mcp; herdr integrations stay).
 # Failed registrations do not stop the others; they are listed at the end and the exit code is 1
 # (also appended to $MOONPOOL_FAILURES_FILE when set).
@@ -90,6 +91,10 @@ link_set() {
   local rows="$1" dir="$2" name src
   while IFS=$'\t' read -r name src; do
     [[ -n "$name" ]] || continue
+    if [[ "$uninstall" == 0 ]] && is_external "$name"; then
+      say_external "$name"
+      continue
+    fi
     if [[ "$uninstall" == 1 ]]; then unlink_from "$src" "$dir/$name"; else link_into "$src" "$dir/$name"; fi
   done < <(printf '%s\n' "$rows")
 }
@@ -163,6 +168,10 @@ cli_points_to_kit() {
 # mcp_server AGENT NAME local ENTRY | AGENT NAME remote URL: registers (or removes) one MCP server.
 mcp_server() {
   local agent="$1" name="$2" kind="$3" target="$4" json
+  if [[ "$uninstall" == 0 ]] && is_external "$name"; then
+    say_external "$agent: $name"
+    return 0
+  fi
   case "$agent" in
     claude | codex | gemini)
       if ! have "$agent"; then

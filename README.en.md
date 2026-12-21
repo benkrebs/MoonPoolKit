@@ -92,6 +92,10 @@ Enter credentials in the proxy (*Settings… → Keys*) or in the iOS app (*Mana
 agent's documentation and sets up the herdr integration (`herdr integration install <agent>`). Entries with the same
 name are replaced; `--uninstall` removes only what points into the kit.
 
+If you manage some tools yourself (e.g. in your own repository), list their names, one per line, in
+`~/.config/moonpool/external-entries`: the kit then leaves skills, agents, MCP servers and CLI links with these names
+untouched on install and update.
+
 | Agent | Skills | Agents | MCP servers | herdr |
 |---|---|---|---|---|
 | Claude Code (`claude`) | `~/.claude/skills` | `~/.claude/agents` | `claude mcp add --scope user` | ✓ |

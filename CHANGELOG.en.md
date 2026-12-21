@@ -6,6 +6,11 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 
 ## [Unreleased]
 
+## [0.4.1] – 2026-12-21
+
+### Added
+- `~/.config/moonpool/external-entries`: skills, agents, MCP servers and CLI links listed here are managed by you – `setup-kit.sh` and `register-agents.sh` no longer replace them on install and update.
+
 ## [0.4.0] – 2026-12-10
 
 ### Added

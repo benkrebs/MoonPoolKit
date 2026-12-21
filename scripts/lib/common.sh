@@ -140,6 +140,17 @@ normalize_agents() {
   printf '%s' "$out"
 }
 
+# Names (one per line, "#" comments) that something else manages, e.g. your own tools repository: skills, agents
+# (with or without .md), MCP servers and bins listed here are never linked, replaced or registered by the kit.
+EXTERNAL_FILE="$MOONPOOL_CONFIG_DIR/external-entries"
+is_external() {
+  [[ -f "$EXTERNAL_FILE" ]] || return 1
+  sed -e 's/#.*//' -e 's/[[:space:]]//g' -e 's/\.md$//' "$EXTERNAL_FILE" | grep -Fxq -- "${1%.md}"
+}
+
+# say_external NAME
+say_external() { say "  extern  $1 ($(t "extern verwaltet – übersprungen" "managed externally – skipped"))"; }
+
 # backup_path PATH: moves PATH (file, dir or symlink) aside to PATH.moonpool.bak (older backups get a timestamp).
 backup_path() {
   local path="$1" bak="$1.moonpool.bak"

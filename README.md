@@ -93,6 +93,10 @@ Wichtige Schlüssel: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY_PATH`, `TES
 der Doku des jeweiligen Agents und richtet die herdr-Integration ein (`herdr integration install <agent>`).
 Einträge gleichen Namens werden ersetzt; `--uninstall` entfernt nur, was ins Kit zeigt.
 
+Verwaltest du einzelne Werkzeuge selbst (z. B. in einem eigenen Repository), trage ihre Namen zeilenweise in
+`~/.config/moonpool/external-entries` ein: Gleichnamige Skills, Agents, MCP-Server und CLI-Links lässt das Kit dann
+bei Installation und Update unverändert.
+
 | Agent | Skills | Agents | MCP-Server | herdr |
 |---|---|---|---|---|
 | Claude Code (`claude`) | `~/.claude/skills` | `~/.claude/agents` | `claude mcp add --scope user` | ✓ |

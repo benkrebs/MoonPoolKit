@@ -7,6 +7,11 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 
 ## [Unreleased]
 
+## [0.4.1] – 2026-12-21
+
+### Neu
+- `~/.config/moonpool/external-entries`: Skills, Agents, MCP-Server und CLI-Links, deren Namen hier stehen, verwaltest du selbst – `setup-kit.sh` und `register-agents.sh` ersetzen sie bei Installation und Update nicht mehr.
+
 ## [0.4.0] – 2026-12-10
 
 ### Neu

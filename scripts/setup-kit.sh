@@ -92,6 +92,10 @@ phase="bins"
 say "bins → $(tilde "$bin_dir")"
 while IFS=$'\t' read -r name target; do
   [[ -n "$name" ]] || continue
+  if is_external "$name"; then
+    say_external "$name"
+    continue
+  fi
   [[ -f "$target" ]] || die "$(t "Bin-Ziel fehlt" "bin target missing"): $target"
   [[ -x "$target" ]] || run chmod +x "$target"
   link_into "$target" "$bin_dir/$name"

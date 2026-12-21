@@ -317,6 +317,29 @@ describe("register-agents.sh", () => {
     assert.match(r.stdout, /fehlgeschlagen: opencode: asc-beta-feedback in ~\/\.config\/opencode\/opencode\.jsonc eintragen/);
   });
 
+  test("external-entries: listed names are neither linked, replaced nor registered; the rest is", () => {
+    const e = setup();
+    const h = (p: string) => join(e.home, p);
+    const own = h("own-tools");
+    mkdirSync(own);
+    for (const dir of [".config/moonpool", ".local/bin", ".agents/skills", ".omp/agent/agents"]) mkdirSync(h(dir), { recursive: true });
+    writeFileSync(h(".config/moonpool/external-entries"), "# mine\ntestflight-upload\ntestflight-uploader  # agent\n");
+    const mine = [".local/bin/testflight-upload", ".agents/skills/testflight-upload", ".omp/agent/agents/testflight-uploader.md"];
+    for (const p of mine) symlinkSync(own, h(p));
+    const servers = { "testflight-upload": { command: "mine" } };
+    writeFileSync(h(".omp/agent/mcp.json"), JSON.stringify({ mcpServers: servers }));
+
+    const r = run(e, "setup-kit.sh", ["--agents", ALL]);
+    assert.equal(r.code, 0, r.stderr + r.stdout);
+    assert.deepEqual(result(r.last).bins, ["asc-feedback"]);
+    for (const p of mine) assert.equal(link(h(p)), own, p);
+    assert.equal(existsSync(h(".omp/agent/skills/testflight-upload")), false);
+    assert.deepEqual(json(h(".omp/agent/mcp.json")).mcpServers["testflight-upload"], servers["testflight-upload"]);
+    assert.equal(calls(e).some((c) => / mcp .*testflight-upload/.test(c)), false, calls(e).join("\n"));
+    assert.ok(json(h(".omp/agent/mcp.json")).mcpServers["asc-beta-feedback"]);
+    assert.equal(link(h(".agents/skills/testflight-feedback-triage")), join(e.kit, "skills/testflight-feedback-triage"));
+  });
+
   test("backs up foreign symlinks before replacing them", () => {
     const e = setup();
     mkdirSync(join(e.home, ".claude/skills"), { recursive: true });

@@ -25,7 +25,7 @@ KIT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 . "$KIT_ROOT/scripts/lib/common.sh"
 
 usage() {
-  sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 agents_arg=""

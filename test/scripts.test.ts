@@ -236,10 +236,10 @@ describe("setup-kit.sh", () => {
 
 describe("i18n.sh", () => {
   test("mp_detect_lang: MOONPOOL_LANG, then LC_ALL/LANG, default de", () => {
+    // --norc: with a socket as stdin (Node's pipes) bash 3.2 reads ~/.bashrc, which may set LC_ALL.
     const detect = (env: Record<string, string>) =>
-      spawnSync("bash", ["-c", `. "${join(SOURCE, "scripts/lib/i18n.sh")}"; printf '%s|%s' "$MP_LANG" "$(t ja yes)"`], { env, encoding: "utf8" }).stdout;
-    // Not unset or empty: on macOS bash may then fall back to the system language.
-    assert.equal(detect({ LANG: "C" }), "de|ja");
+      spawnSync("bash", ["--norc", "-c", `. "${join(SOURCE, "scripts/lib/i18n.sh")}"; printf '%s|%s' "$MP_LANG" "$(t ja yes)"`], { env, encoding: "utf8" }).stdout;
+    assert.equal(detect({}), "de|ja");
     assert.equal(detect({ MOONPOOL_LANG: "en" }), "en|yes");
     assert.equal(detect({ LANG: "en_GB.UTF-8" }), "en|yes");
     assert.equal(detect({ LANG: "de_DE.UTF-8", LC_ALL: "en_US.UTF-8" }), "en|yes");

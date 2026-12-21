@@ -7,6 +7,16 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-21
+
+Ab dieser Version tragen Kit, Gateway, Mac-App, iOS-/Watch-App und MoonPool Web dieselbe Versionsnummer.
+
+### Neu
+- MoonPool Gateway 0.6.0 (`MoonPool-Gateway.zip`) und MoonPool-App 0.6.0; die App zeigt Mermaid-Diagramme in Markdown und hat einen visuellen Markdown-Editor.
+
+### Behoben
+- `testflight-upload`: Eine leere Testerliste (`testers: []`) lässt die Gruppe jetzt wirklich unverändert, statt auf die konfigurierte Liste zurückzufallen; neue CLI-Option `--no-testers`.
+
 ## [0.4.1] – 2026-12-21
 
 ### Neu

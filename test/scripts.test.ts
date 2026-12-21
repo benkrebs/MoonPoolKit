@@ -238,7 +238,8 @@ describe("i18n.sh", () => {
   test("mp_detect_lang: MOONPOOL_LANG, then LC_ALL/LANG, default de", () => {
     const detect = (env: Record<string, string>) =>
       spawnSync("bash", ["-c", `. "${join(SOURCE, "scripts/lib/i18n.sh")}"; printf '%s|%s' "$MP_LANG" "$(t ja yes)"`], { env, encoding: "utf8" }).stdout;
-    assert.equal(detect({}), "de|ja");
+    // Empty instead of unset: some macOS environments fill in an unset LANG from the system language.
+    assert.equal(detect({ LANG: "", LC_ALL: "" }), "de|ja");
     assert.equal(detect({ MOONPOOL_LANG: "en" }), "en|yes");
     assert.equal(detect({ LANG: "en_GB.UTF-8" }), "en|yes");
     assert.equal(detect({ LANG: "de_DE.UTF-8", LC_ALL: "en_US.UTF-8" }), "en|yes");

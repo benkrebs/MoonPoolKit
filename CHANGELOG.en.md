@@ -6,6 +6,16 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-21
+
+From this version on, the kit, gateway, Mac app, iOS/Watch app and MoonPool Web share one version number.
+
+### Added
+- MoonPool Gateway 0.6.0 (`MoonPool-Gateway.zip`) and MoonPool app 0.6.0; the app renders Mermaid diagrams in Markdown and has a visual Markdown editor.
+
+### Fixed
+- `testflight-upload`: an empty tester list (`testers: []`) now really leaves the group unchanged instead of falling back to the configured list; new CLI option `--no-testers`.
+
 ## [0.4.1] – 2026-12-21
 
 ### Added

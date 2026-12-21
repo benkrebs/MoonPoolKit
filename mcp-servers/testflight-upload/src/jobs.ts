@@ -35,6 +35,33 @@ export interface JobStatus extends JobMeta {
   tail: string;
 }
 
+export interface JobArgs {
+  projectDir: string;
+  scheme?: string;
+  configuration?: string;
+  bundleId?: string;
+  whatToTest?: string;
+  group?: string;
+  testers?: string[];
+  testerMode?: string;
+}
+
+/** CLI flags shared by the background jobs. */
+export function jobArgs(a: JobArgs): string[] {
+  const args = ["--project", a.projectDir, "--json"];
+  const flag = (name: string, v: string | undefined) => v !== undefined && args.push(`--${name}`, v);
+  flag("scheme", a.scheme);
+  flag("configuration", a.configuration);
+  flag("bundle-id", a.bundleId);
+  flag("what-to-test", a.whatToTest);
+  flag("group", a.group);
+  flag("tester-mode", a.testerMode);
+  // An empty list is explicit: without the flag the CLI would fall back to TESTFLIGHT_TESTERS.
+  if (a.testers?.length === 0) args.push("--no-testers");
+  for (const t of a.testers ?? []) args.push("--tester", t);
+  return args;
+}
+
 function isAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);

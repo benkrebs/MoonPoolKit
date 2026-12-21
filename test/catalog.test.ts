@@ -310,3 +310,8 @@ test("no personal data in the kit's own files", () => {
     assert.doesNotMatch(text, /benkrebs|appriff|\/Users\/|MWQN|2XSTG|[\w.+-]+@(?!example\.com)[\w-]+\.[a-z]{2,}/i, f);
   }
 });
+
+test("kit.json, package.json and MoonPool Web share one version", () => {
+  const version = readJson<{ version: string }>("kit.json").version;
+  for (const file of ["package.json", "web/package.json"]) assert.equal(readJson<{ version: string }>(file).version, version, file);
+});

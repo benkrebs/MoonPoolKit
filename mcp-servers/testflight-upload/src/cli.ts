@@ -34,6 +34,7 @@ Optionen:
       --no-distribute       nur hochladen, nicht auf Verarbeitung/TestFlight-Freigabe warten
       --group <name>        interne TestFlight-Gruppe (Standard: TESTFLIGHT_GROUP oder "Intern")
       --tester <email>      Tester-E-Mail (wiederholbar; Standard: TESTFLIGHT_TESTERS)
+      --no-testers          Gruppenmitglieder unverändert lassen
       --tester-mode <m>     add | exact (exact entfernt nicht aufgeführte Gruppenmitglieder)
       --timeout <min>       max. Wartezeit auf die Verarbeitung (Standard 60)
       --force               init: bestehende ${PROJECT_CONFIG_FILE} überschreiben
@@ -69,6 +70,7 @@ Options:
       --no-distribute       upload only, do not wait for processing / TestFlight release
       --group <name>        internal TestFlight group (default: TESTFLIGHT_GROUP or "Intern")
       --tester <email>      tester e-mail (repeatable; default: TESTFLIGHT_TESTERS)
+      --no-testers          leave the group members unchanged
       --tester-mode <m>     add | exact (exact removes group members not listed)
       --timeout <min>       max. wait for processing (default 60)
       --force               init: overwrite an existing ${PROJECT_CONFIG_FILE}
@@ -95,6 +97,7 @@ const { positionals, values } = parseArgs({
     "no-distribute": { type: "boolean" },
     group: { type: "string" },
     tester: { type: "string", multiple: true },
+    "no-testers": { type: "boolean" },
     "tester-mode": { type: "string" },
     timeout: { type: "string" },
     limit: { type: "string", short: "l" },
@@ -116,7 +119,7 @@ const target: TargetOptions = {
   configuration: values.configuration,
   bundleId: values["bundle-id"],
   group: values.group,
-  testers: values.tester,
+  testers: values["no-testers"] ? [] : values.tester,
   testerMode: values["tester-mode"] ? TesterModeSchema.parse(values["tester-mode"]) : undefined,
   whatToTest: values["what-to-test"],
 };

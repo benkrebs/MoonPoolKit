@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { z } from "zod";
 import { AscClient } from "./asc.ts";
 import { TesterModeSchema } from "./config.ts";
-import { getJob, listJobs, startJob } from "./jobs.ts";
+import { getJob, jobArgs, listJobs, startJob } from "./jobs.ts";
 import { credentials, resolveDistribution, type TargetOptions } from "./pipeline.ts";
 import { status } from "./status.ts";
 
@@ -24,7 +24,7 @@ const target = {
 const testflight = {
   whatToTest: z.string().optional().describe("'What to test' text shown to testers, e.g. a summary of the changes since the last build"),
   group: z.string().optional().describe("Internal TestFlight group (default: configured, usually 'Intern'; created if missing)"),
-  testers: z.array(z.string()).optional().describe("Tester e-mails (App Store Connect users). Default: configured list"),
+  testers: z.array(z.string()).optional().describe("Tester e-mails (App Store Connect users). Default: configured list; [] leaves the group members unchanged"),
   testerMode: TesterModeSchema.optional().describe("add: only add missing testers · exact: also remove members not listed"),
 };
 
@@ -35,20 +35,6 @@ const projectDirOf = (a: TargetArgs) => resolve(a.projectDir ?? process.env.TEST
 
 function targetOf(a: TargetArgs & TestflightArgs): TargetOptions {
   return { ...a, projectDir: projectDirOf(a) };
-}
-
-/** CLI flags for a background job. */
-function cliArgs(a: TargetArgs & TestflightArgs): string[] {
-  const args = ["--project", projectDirOf(a), "--json"];
-  const flag = (name: string, v: string | undefined) => v !== undefined && args.push(`--${name}`, v);
-  flag("scheme", a.scheme);
-  flag("configuration", a.configuration);
-  flag("bundle-id", a.bundleId);
-  flag("what-to-test", a.whatToTest);
-  flag("group", a.group);
-  flag("tester-mode", a.testerMode);
-  for (const t of a.testers ?? []) args.push("--tester", t);
-  return args;
 }
 
 const text = (t: string): CallToolResult => ({ content: [{ type: "text", text: t }] });
@@ -94,7 +80,7 @@ server.registerTool(
     },
   },
   safe(async (a) => {
-    const args = cliArgs(a);
+    const args = jobArgs({ ...a, projectDir: projectDirOf(a) });
     if (a.build) args.push("--build", a.build);
     if (a.exportOnly) args.push("--export-only");
     if (a.distribute === false) args.push("--no-distribute");
@@ -116,7 +102,7 @@ server.registerTool(
     },
   },
   safe(async (a) => {
-    const args = cliArgs(a);
+    const args = jobArgs({ ...a, projectDir: projectDirOf(a) });
     if (a.timeoutMinutes) args.push("--timeout", String(a.timeoutMinutes));
     const job = startJob("distribute", [a.build, ...args], projectDirOf(a));
     return json({ jobId: job.id, logFile: job.logFile, hint: JOB_HINT });

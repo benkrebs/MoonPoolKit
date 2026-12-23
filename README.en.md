@@ -104,9 +104,10 @@ untouched on install and update.
 | pi (`pi`) | `~/.agents/skills` | – (pi has no subagents) | `~/.pi/agent/mcp.json` | ✓ |
 | Gemini CLI (`gemini`) | `~/.agents/skills` | – | `gemini mcp add --scope user` | – |
 | OpenCode (`opencode`) | `~/.agents/skills` | – | `~/.config/opencode/opencode.json(c)` → `mcp.servers` | ✓ |
+| Hermes (`hermes`) | `~/.hermes/skills` | – | `hermes config set mcp_servers.<name>` | ✓ |
 
 Optional remote MCP servers (e.g. Notion) only with `--remote-mcp notion`; sign-in happens in the agent itself.
-For omp, pi and OpenCode the kit recommends against signing in with other vendors' subscriptions – use the accounts or
+For omp, pi, OpenCode and Hermes the kit recommends against signing in with other vendors' subscriptions – use the accounts or
 API keys the vendor provides for third-party programs.
 
 ## Development

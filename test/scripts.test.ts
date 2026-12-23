@@ -10,8 +10,8 @@ import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const SOURCE = join(dirname(fileURLToPath(import.meta.url)), "..");
-const STUBS = ["npm", "claude", "codex", "gemini", "herdr"];
-const ALL = "claude,codex,omp,pi,gemini,opencode";
+const STUBS = ["npm", "claude", "codex", "gemini", "hermes", "herdr"];
+const ALL = "claude,codex,omp,pi,gemini,opencode,hermes";
 
 interface Env {
   kit: string;
@@ -89,7 +89,7 @@ describe("setup-kit.sh", () => {
     const h = (p: string) => join(e.home, p);
     assert.equal(link(h(".local/bin/asc-feedback")), k("mcp-servers/asc-beta-feedback/src/cli.ts"));
     assert.equal(link(h(".local/bin/testflight-upload")), k("mcp-servers/testflight-upload/src/cli.ts"));
-    for (const dir of [".claude/skills", ".agents/skills", ".omp/agent/skills"]) {
+    for (const dir of [".claude/skills", ".agents/skills", ".omp/agent/skills", ".hermes/skills"]) {
       assert.equal(link(h(`${dir}/testflight-upload`)), k("skills/testflight-upload"));
       assert.equal(link(h(`${dir}/testflight-feedback-triage`)), k("skills/testflight-feedback-triage"));
     }
@@ -122,8 +122,10 @@ describe("setup-kit.sh", () => {
     assert.ok(c.includes("codex mcp add notion --url https://mcp.notion.com/mcp"));
     assert.ok(c.includes(`gemini mcp add --scope user testflight-upload ${node} ${tfEntry}`));
     assert.ok(c.includes("gemini mcp add --scope user --transport http notion https://mcp.notion.com/mcp"));
+    assert.ok(c.includes(`hermes config set mcp_servers.testflight-upload {"command":"${node}","args":["${tfEntry}"]}`));
+    assert.ok(c.includes('hermes config set mcp_servers.notion {"url":"https://mcp.notion.com/mcp"}'));
     const herdr = c.filter((l) => l.startsWith("herdr "));
-    assert.deepEqual(herdr, ["claude", "codex", "omp", "pi", "opencode"].map((id) => `herdr integration install ${id}`));
+    assert.deepEqual(herdr, ["claude", "codex", "omp", "pi", "opencode", "hermes"].map((id) => `herdr integration install ${id}`));
 
     for (const f of ["SYSTEM.md", "WATCHDOG.yml"]) {
       assert.equal(readFileSync(h(`.omp/agent/${f}`), "utf8"), readFileSync(k(`profiles/omp/${f}`), "utf8"));
@@ -198,7 +200,7 @@ describe("setup-kit.sh", () => {
     r = run(f, "setup-kit.sh", ["--no-register"]);
     assert.equal(r.code, 0, r.stderr);
     const res = result(r.last);
-    assert.deepEqual(res.agents, ["claude", "codex", "gemini"], "stubs on PATH count as installed agents");
+    assert.deepEqual(res.agents, ["claude", "codex", "gemini", "hermes"], "stubs on PATH count as installed agents");
     assert.equal(res.registered, false);
     assert.equal(existsSync(join(f.home, ".claude")), false);
   });

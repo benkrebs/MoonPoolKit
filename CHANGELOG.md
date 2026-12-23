@@ -7,6 +7,9 @@ Releases sind git-Tags `vX.Y.Z`; alles auf `main` danach sind Zwischenstände.
 
 ## [Unreleased]
 
+### Neu
+- Hermes Agent im Werkzeug-Katalog (Installation, Update, herdr-Integration); `setup-kit.sh` und `register-agents.sh` registrieren Skills und MCP-Server auch bei Hermes.
+
 ## [0.6.0] – 2026-12-21
 
 Ab dieser Version tragen Kit, Gateway, Mac-App, iOS-/Watch-App und MoonPool Web dieselbe Versionsnummer.

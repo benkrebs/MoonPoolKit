@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the MoonPoolKit tools from this checkout: npm dependencies, CLI links and agent registration.
 #
-#   scripts/setup-kit.sh [--agents omp,claude,codex,pi,gemini,opencode] [--bin-dir DIR] [--no-register]
+#   scripts/setup-kit.sh [--agents omp,claude,codex,pi,gemini,opencode,hermes] [--bin-dir DIR] [--no-register]
 #                        [--remote-mcp notion] [--profile omp] [--dry-run]
 #
 # Idempotent. Every step prints one line; the last line is `MOONPOOL_RESULT {json}` (also on failure, exit ≠ 0).

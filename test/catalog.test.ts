@@ -210,7 +210,7 @@ test("cross-field rules: unique ids, groups, defaults, install/update consistenc
 test("minimum tool set of the contract", () => {
   const expected: Record<string, string> = {
     herdr: "core", node: "core", git: "core", brew: "core", tailscale: "core", gh: "core", "xcode-clt": "core",
-    omp: "agent", pi: "agent", claude: "agent", codex: "agent", gemini: "agent", opencode: "agent",
+    omp: "agent", pi: "agent", claude: "agent", codex: "agent", gemini: "agent", opencode: "agent", hermes: "agent",
     ghostty: "terminal", "docker-desktop": "container", orbstack: "container", colima: "container",
     xcodegen: "dev", coolify: "dev",
   };
@@ -235,7 +235,7 @@ test("commands needing sudo or a TTY are marked to run in a Terminal window", ()
 });
 
 test("herdr integrations match `herdr integration install` targets", () => {
-  const herdrTargets = ["pi", "omp", "claude", "codex", "opencode"];
+  const herdrTargets = ["pi", "omp", "claude", "codex", "opencode", "hermes"];
   for (const t of tools) {
     if (t.category === "agent") assert.equal(t.herdr_integration, herdrTargets.includes(t.id) ? t.id : null, t.id);
     else assert.equal(t.herdr_integration, null, t.id);
@@ -250,10 +250,10 @@ test("license review: proprietary tools are never preselected and carry terms no
   assert.equal(byId("colima").default, true, "free container runtime is the group default");
   assert.match(byId("docker-desktop").note?.de ?? "", /250 Beschäftigten UND weniger als 10 Mio\. USD/);
   assert.match(byId("orbstack").note?.en ?? "", /after 30 days/);
-  for (const id of ["claude", "codex", "gemini", "omp", "pi", "opencode"]) {
+  for (const id of ["claude", "codex", "gemini", "omp", "pi", "opencode", "hermes"]) {
     assert.match(byId(id).note?.de ?? "", /Bedingungen .*Anmeldung und Abrechnung/, id);
   }
-  for (const id of ["omp", "pi", "opencode"]) assert.match(byId(id).note?.de ?? "", /nicht mit einem Claude-Abo/, id);
+  for (const id of ["omp", "pi", "opencode", "hermes"]) assert.match(byId(id).note?.de ?? "", /nicht mit einem Claude-Abo/, id);
   assert.deepEqual(byId("claude").install.map((s) => s.method), ["script", "cask"]);
   assert.deepEqual(byId("xcode-clt").install, [{ method: "script", command: "xcode-select --install", platforms: ["darwin"], terminal: true }]);
 });

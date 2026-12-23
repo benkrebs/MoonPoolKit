@@ -807,6 +807,61 @@
       }
     },
     {
+      "id": "hermes",
+      "name": "Hermes Agent",
+      "category": "agent",
+      "description": {
+        "de": "Agent von Nous Research mit Gedächtnis, Skills und Messenger-Anbindung",
+        "en": "Agent by Nous Research with memory, skills and messenger integration"
+      },
+      "homepage": "https://hermes-agent.nousresearch.com",
+      "github": "NousResearch/hermes-agent",
+      "license": {
+        "spdx": "MIT",
+        "url": "https://github.com/NousResearch/hermes-agent/blob/main/LICENSE"
+      },
+      "required": false,
+      "default": false,
+      "group": "agents",
+      "platforms": [
+        "darwin",
+        "linux"
+      ],
+      "bins": [
+        "hermes"
+      ],
+      "apps": [],
+      "version": {
+        "args": [
+          "--version"
+        ],
+        "regex": "Hermes Agent v(\\d+(?:\\.\\d+)+)"
+      },
+      "latest": {
+        "source": "github-release",
+        "repo": "NousResearch/hermes-agent"
+      },
+      "install": [
+        {
+          "method": "script",
+          "command": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --non-interactive"
+        }
+      ],
+      "update": {
+        "*": "hermes update --yes"
+      },
+      "herdr_integration": "hermes",
+      "restart": null,
+      "note": {
+        "de": "Es gelten die Bedingungen der Modellanbieter, bei denen du dich in Hermes anmeldest; Anmeldung und Abrechnung direkt beim jeweiligen Anbieter. Ein Update startet laufende Hermes-Dienste neu. Anthropic-Modelle hier nur mit eigenem API-Schlüssel, nicht mit einem Claude-Abo.",
+        "en": "The terms of the model providers you sign in to apply; sign-in and billing directly with each provider. An update restarts running Hermes services. Use Anthropic models here only with your own API key, not with a Claude subscription."
+      },
+      "post_install": {
+        "de": "Anbieter und Modell einrichten: hermes setup.",
+        "en": "Set up provider and model: hermes setup."
+      }
+    },
+    {
       "id": "pi-web",
       "name": "PI WEB",
       "category": "dev",

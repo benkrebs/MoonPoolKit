@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Registers the kit's skills, agents and MCP servers with the chosen coding agents (and their herdr integration).
 #
-#   scripts/register-agents.sh [--agents omp,claude,codex,pi,gemini,opencode] [--uninstall]
+#   scripts/register-agents.sh [--agents omp,claude,codex,pi,gemini,opencode,hermes] [--uninstall]
 #                              [--remote-mcp notion] [--dry-run]
 #
 # Without --agents: "agents" from ~/.config/moonpool/setup.json, otherwise every installed agent.
@@ -18,6 +18,7 @@
 #   pi        ~/.agents/skills        –                    ~/.pi/agent/mcp.json
 #   gemini    ~/.agents/skills        –                    gemini mcp add --scope user
 #   opencode  ~/.agents/skills        –                    ~/.config/opencode/opencode.json(c) → mcp.servers
+#   hermes    ~/.hermes/skills        –                    hermes config set mcp_servers.<name>
 set -euo pipefail
 
 KIT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -75,6 +76,7 @@ skills_dir_for() {
   case "$1" in
     claude) printf '%s' "$HOME/.claude/skills" ;;
     omp) printf '%s' "$HOME/.omp/agent/skills" ;;
+    hermes) printf '%s' "$HOME/.hermes/skills" ;;
     codex | pi | gemini | opencode) printf '%s' "$HOME/.agents/skills" ;;
   esac
 }
@@ -160,6 +162,7 @@ cli_points_to_kit() {
   case "$agent" in
     claude) out="$(claude mcp get "$name" 2>/dev/null)" || return 1 ;;
     codex) out="$(codex mcp get "$name" 2>/dev/null)" || return 1 ;;
+    hermes) out="$(hermes config get "mcp_servers.$name" 2>/dev/null </dev/null)" || return 1 ;;
     gemini) out="$(gemini mcp list 2>/dev/null | grep -F -- "$name")" || return 1 ;;
   esac
   case "$out" in *"$match"*) return 0 ;; *) return 1 ;; esac
@@ -173,7 +176,7 @@ mcp_server() {
     return 0
   fi
   case "$agent" in
-    claude | codex | gemini)
+    claude | codex | gemini | hermes)
       if ! have "$agent"; then
         warn "$(t "$agent nicht im PATH – MCP-Server $name übersprungen" "$agent not in PATH – MCP server $name skipped")"
         return 0
@@ -184,6 +187,7 @@ mcp_server() {
             claude) checked "claude: $name $(t entfernt removed)" claude mcp remove --scope user "$name" ;;
             codex) checked "codex: $name $(t entfernt removed)" codex mcp remove "$name" ;;
             gemini) checked "gemini: $name $(t entfernt removed)" gemini mcp remove --scope user "$name" ;;
+            hermes) checked "hermes: $name $(t entfernt removed)" hermes config unset "mcp_servers.$name" ;;
           esac
         else
           say "  mcp     $agent: $name $(t "bleibt (fehlt oder zeigt nicht auf das Kit)" "kept (missing or not pointing to the kit)")"
@@ -199,6 +203,9 @@ mcp_server() {
     codex:remote) quiet codex mcp remove "$name"; checked "codex: $name" codex mcp add "$name" --url "$target" ;;
     gemini:local) quiet gemini mcp remove --scope user "$name"; checked "gemini: $name" gemini mcp add --scope user "$name" "$NODE" "$target" ;;
     gemini:remote) quiet gemini mcp remove --scope user "$name"; checked "gemini: $name" gemini mcp add --scope user --transport http "$name" "$target" ;;
+    # Not `hermes mcp add`: it asks questions and exits 0 even when it saved nothing.
+    hermes:local) checked "hermes: $name" hermes config set "mcp_servers.$name" "{\"command\":$(json_string "$NODE"),\"args\":[$(json_string "$target")]}" ;;
+    hermes:remote) checked "hermes: $name" hermes config set "mcp_servers.$name" "{\"url\":$(json_string "$target")}" ;;
     *)
       if [[ "$uninstall" == 1 ]]; then
         json="$target"

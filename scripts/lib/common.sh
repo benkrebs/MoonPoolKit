@@ -8,7 +8,7 @@ KIT_ROOT="${KIT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 DRY_RUN="${DRY_RUN:-0}"
 MOONPOOL_CONFIG_DIR="${MOONPOOL_CONFIG_DIR:-$HOME/.config/moonpool}"
 # Coding agents the kit can register its skills, agents and MCP servers with.
-KNOWN_AGENTS="omp claude codex pi gemini opencode"
+KNOWN_AGENTS="omp claude codex pi gemini opencode hermes"
 
 say() { printf '%s\n' "$*"; }
 warn() { printf '%s: %s\n' "$(t Warnung Warning)" "$*" >&2; }

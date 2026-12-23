@@ -6,7 +6,7 @@
 #
 # Options:
 #   --channel release|main   release = newest tag vX.Y.Z (default), main = development snapshots
-#   --agents LIST            agents to register the kit with (omp,claude,codex,pi,gemini,opencode)
+#   --agents LIST            agents to register the kit with (omp,claude,codex,pi,gemini,opencode,hermes)
 #   --kit-dir DIR            kit checkout (default ~/.local/share/moonpool/kit, env MOONPOOL_KIT_DIR)
 #   --no-proxy               do not install the MoonPool Gateway app
 #   --yes                    answer every question with yes (non-interactive)
@@ -43,7 +43,7 @@ MoonPool installation: base tools, MoonPoolKit, kit setup and (macOS) MoonPool G
   curl -fsSL https://moonpool.appriff.de/install.sh | bash -s -- [options]
 
   --channel release|main   release = newest tag vX.Y.Z (default), main = development snapshots
-  --agents LIST            agents for skills/MCP (omp,claude,codex,pi,gemini,opencode)
+  --agents LIST            agents for skills/MCP (omp,claude,codex,pi,gemini,opencode,hermes)
   --kit-dir DIR            kit checkout (default ~/.local/share/moonpool/kit, env MOONPOOL_KIT_DIR)
   --no-proxy               do not install the MoonPool Gateway
   --yes                    answer every question with yes
@@ -60,7 +60,7 @@ MoonPool-Installation: Grundlagen, MoonPoolKit, Kit-Einrichtung und (macOS) Moon
   curl -fsSL https://moonpool.appriff.de/install.sh | bash -s -- [Optionen]
 
   --channel release|main   release = neuestes Tag vX.Y.Z (Standard), main = Zwischenstände
-  --agents LISTE           Agents für Skills/MCP (omp,claude,codex,pi,gemini,opencode)
+  --agents LISTE           Agents für Skills/MCP (omp,claude,codex,pi,gemini,opencode,hermes)
   --kit-dir DIR            Kit-Checkout (Standard ~/.local/share/moonpool/kit, Env MOONPOOL_KIT_DIR)
   --no-proxy               MoonPool Gateway nicht installieren
   --yes                    alle Fragen mit Ja beantworten

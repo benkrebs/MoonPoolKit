@@ -6,6 +6,9 @@ Concise English version; the German [CHANGELOG.md](CHANGELOG.md) is canonical. F
 
 ## [Unreleased]
 
+### Added
+- Hermes Agent in the tool catalog (install, update, herdr integration); `setup-kit.sh` and `register-agents.sh` also register skills and MCP servers with Hermes.
+
 ## [0.6.0] – 2026-12-21
 
 From this version on, the kit, gateway, Mac app, iOS/Watch app and MoonPool Web share one version number.
